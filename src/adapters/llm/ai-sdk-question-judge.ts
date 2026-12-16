@@ -4,7 +4,7 @@ import type { QuestionJudge, QuestionJudgement, QuestionsToJudge } from "../../a
 import { type QuestionVerdicts, questionVerdictsSchema } from "../../application/schemas/question-verdicts-schema.ts";
 import type { RejectedCandidate } from "../../domain/errors/not-enough-questions-error.ts";
 import { AiSdkQuizGenerator } from "./ai-sdk-quiz-generator.ts";
-import { GPT_OSS_120B, QWEN_3_8_27B_NO_THINKING } from "./groq-models.ts";
+import { GLM_5_3_FREE, GPT_OSS_120B, QWEN_3_8_27B_NO_THINKING } from "./models.ts";
 import { JUDGE_QUESTIONS_INSTRUCTIONS, renderJudgeQuestionsPrompt } from "./prompts/judge-questions-prompt.ts";
 
 export class AiSdkQuestionJudge implements QuestionJudge {
@@ -13,7 +13,7 @@ export class AiSdkQuestionJudge implements QuestionJudge {
     static readonly MAX_RETRIES = 0;
     static readonly MISSING_VERDICT = "The judge gave no verdict for this question";
     static readonly SKIPPED_GENERATOR = "generated the quiz";
-    static readonly DEFAULT_MODELS: readonly LanguageModel[] = [QWEN_3_8_27B_NO_THINKING, GPT_OSS_120B];
+    static readonly DEFAULT_MODELS: readonly LanguageModel[] = [QWEN_3_8_27B_NO_THINKING, GPT_OSS_120B, GLM_5_3_FREE];
 
     private readonly models: readonly LanguageModel[];
 

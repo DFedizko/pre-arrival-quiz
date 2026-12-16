@@ -1,4 +1,5 @@
 import { groq } from "@ai-sdk/groq";
+import { openrouter } from "@openrouter/ai-sdk-provider";
 import { defaultSettingsMiddleware, wrapLanguageModel } from "ai";
 
 export const GPT_OSS_120B = wrapLanguageModel({
@@ -16,3 +17,5 @@ export const QWEN_3_8_27B_NO_THINKING = wrapLanguageModel({
         settings: { providerOptions: { groq: { reasoningEffort: "none" } } },
     }),
 });
+
+export const GLM_5_3_FREE = openrouter("z-ai/glm-5.3:free");

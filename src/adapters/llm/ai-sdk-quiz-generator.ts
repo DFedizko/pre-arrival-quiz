@@ -1,21 +1,16 @@
-import { openrouter } from "@openrouter/ai-sdk-provider";
 import { generateText, type LanguageModel, Output } from "ai";
 import { QuizGenerationFailedError } from "../../application/errors/quiz-generation-failed-error.ts";
 import type { QuizGeneration, QuizGenerator } from "../../application/ports/quiz-generator.ts";
 import { generatedQuizSchema } from "../../application/schemas/generated-quiz-schema.ts";
 import type { HouseRules } from "../../domain/house-rules.ts";
-import { GPT_OSS_120B, QWEN_3_8_27B } from "./groq-models.ts";
+import { GLM_5_3_FREE, GPT_OSS_120B, QWEN_3_8_27B } from "./models.ts";
 import { GENERATE_QUIZ_INSTRUCTIONS, renderGenerateQuizPrompt } from "./prompts/generate-quiz-prompt.ts";
 
 export class AiSdkQuizGenerator implements QuizGenerator {
     static readonly TIMEOUT_MS = 30_000;
     static readonly MAX_OUTPUT_TOKENS = 4_096;
     static readonly MAX_RETRIES = 0;
-    static readonly DEFAULT_MODELS: readonly LanguageModel[] = [
-        GPT_OSS_120B,
-        QWEN_3_8_27B,
-        openrouter("z-ai/glm-5.3:free"),
-    ];
+    static readonly DEFAULT_MODELS: readonly LanguageModel[] = [GPT_OSS_120B, QWEN_3_8_27B, GLM_5_3_FREE];
 
     private readonly models: readonly LanguageModel[];
 

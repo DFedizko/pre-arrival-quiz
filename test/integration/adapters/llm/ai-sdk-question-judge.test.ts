@@ -64,6 +64,7 @@ const useFakeClock = () => {
 
 const ALL_INDEXES = [0, 1, 2, 3, 4, 5];
 const GROQ_FREE_OUTPUT_PER_MINUTE = 1_000;
+const DEFAULT_JUDGE_NAMES = AiSdkQuestionJudge.DEFAULT_MODELS.map((model) => AiSdkQuizGenerator.nameOf(model));
 
 describe("AiSdkQuestionJudge", () => {
     afterEach(() => {
@@ -168,11 +169,20 @@ describe("AiSdkQuestionJudge", () => {
         expect(error).toBeInstanceOf(QuestionJudgingFailedError);
     });
 
-    it("tries Groq Qwen, then Groq gpt-oss by default", () => {
-        const names = AiSdkQuestionJudge.DEFAULT_MODELS.map((model) => AiSdkQuizGenerator.nameOf(model));
-
-        expect(names).toEqual(["groq.chat/qwen/qwen3.8-27b", "groq.chat/openai/gpt-oss-120b"]);
+    it("tries Groq Qwen, Groq gpt-oss, then OpenRouter GLM by default", () => {
+        expect(DEFAULT_JUDGE_NAMES).toEqual([
+            "groq.chat/qwen/qwen3.8-27b",
+            "groq.chat/openai/gpt-oss-120b",
+            "openrouter/z-ai/glm-5.3:free",
+        ]);
     });
+
+    it.each(AiSdkQuizGenerator.DEFAULT_MODELS.map((model) => AiSdkQuizGenerator.nameOf(model)))(
+        "keeps two default judges when %s generated the quiz",
+        (generatingModel) => {
+            expect(DEFAULT_JUDGE_NAMES.filter((name) => name !== generatingModel).length).toBeGreaterThanOrEqual(2);
+        },
+    );
 
     it("asks for fewer output tokens than Groq's free tier allows per minute", () => {
         expect(AiSdkQuestionJudge.MAX_OUTPUT_TOKENS).toBeLessThan(GROQ_FREE_OUTPUT_PER_MINUTE);
