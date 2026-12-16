@@ -1,6 +1,6 @@
 import { APICallError } from "ai";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AiSdkQuizGenerator } from "../../../../src/adapters/llm/ai-sdk-quiz-generator.ts";
+import { QuizGeneratorAiSdkAdapter } from "../../../../src/adapters/llm/quiz-generator-ai-sdk-adapter.ts";
 import { QuizGenerationFailedError } from "../../../../src/application/errors/quiz-generation-failed-error.ts";
 import { HouseRules } from "../../../../src/domain/house-rules.ts";
 import { PINE_COURT_QUESTIONS } from "../../../__fixtures__/generated-quizzes.fixture.ts";
@@ -45,18 +45,18 @@ const useFakeClock = () => {
 };
 
 const passTimeout = async <T>(generation: Promise<T>) => {
-    await vi.advanceTimersByTimeAsync(AiSdkQuizGenerator.TIMEOUT_MS);
+    await vi.advanceTimersByTimeAsync(QuizGeneratorAiSdkAdapter.TIMEOUT_MS);
     return generation;
 };
 
-describe("AiSdkQuizGenerator", () => {
+describe("QuizGeneratorAiSdkAdapter", () => {
     afterEach(() => {
         vi.restoreAllMocks();
         vi.useRealTimers();
     });
 
     it("returns the first model's schema-valid quiz", async () => {
-        const generator = new AiSdkQuizGenerator([answeringModel("first", VALID_QUIZ)]);
+        const generator = new QuizGeneratorAiSdkAdapter([answeringModel("first", VALID_QUIZ)]);
 
         const generation = await generator.generate(HOUSE_RULES);
 
@@ -65,7 +65,7 @@ describe("AiSdkQuizGenerator", () => {
 
     it("moves to the next model when the first times out", async () => {
         useFakeClock();
-        const generator = new AiSdkQuizGenerator([hangingModel("slow"), answeringModel("second", VALID_QUIZ)]);
+        const generator = new QuizGeneratorAiSdkAdapter([hangingModel("slow"), answeringModel("second", VALID_QUIZ)]);
 
         const generation = await passTimeout(generator.generate(HOUSE_RULES));
 
@@ -74,7 +74,7 @@ describe("AiSdkQuizGenerator", () => {
 
     it("moves to the next model when output breaks the schema", async () => {
         const models = [answeringModel("sloppy", SCHEMA_INVALID_QUIZ), answeringModel("second", VALID_QUIZ)];
-        const generator = new AiSdkQuizGenerator(models);
+        const generator = new QuizGeneratorAiSdkAdapter(models);
 
         const generation = await generator.generate(HOUSE_RULES);
 
@@ -83,7 +83,7 @@ describe("AiSdkQuizGenerator", () => {
 
     it("does not call later models once one succeeds", async () => {
         const later = answeringModel("later", VALID_QUIZ);
-        const generator = new AiSdkQuizGenerator([answeringModel("first", VALID_QUIZ), later]);
+        const generator = new QuizGeneratorAiSdkAdapter([answeringModel("first", VALID_QUIZ), later]);
 
         await generator.generate(HOUSE_RULES);
 
@@ -97,7 +97,7 @@ describe("AiSdkQuizGenerator", () => {
             failingModel("down", providerError()),
             answeringModel("sloppy", SCHEMA_INVALID_QUIZ),
         ];
-        const generation = new AiSdkQuizGenerator(models).generate(HOUSE_RULES);
+        const generation = new QuizGeneratorAiSdkAdapter(models).generate(HOUSE_RULES);
 
         const error = await passTimeout(captureFailure(generation));
 
@@ -112,7 +112,7 @@ describe("AiSdkQuizGenerator", () => {
     it("names every failed model in the error message", async () => {
         const models = [failingModel("down", providerError()), answeringModel("sloppy", SCHEMA_INVALID_QUIZ)];
 
-        const error = await captureFailure(new AiSdkQuizGenerator(models).generate(HOUSE_RULES));
+        const error = await captureFailure(new QuizGeneratorAiSdkAdapter(models).generate(HOUSE_RULES));
 
         expect((error as Error).message).toMatch(/mock-provider\/down: Rate limit reached; mock-provider\/sloppy: /);
     });
@@ -120,15 +120,15 @@ describe("AiSdkQuizGenerator", () => {
     it("passes an abort signal and the output-token limit", async () => {
         const model = answeringModel("first", VALID_QUIZ);
 
-        await new AiSdkQuizGenerator([model]).generate(HOUSE_RULES);
+        await new QuizGeneratorAiSdkAdapter([model]).generate(HOUSE_RULES);
 
         const [call] = model.doGenerateCalls;
         expect(call?.abortSignal).toBeInstanceOf(AbortSignal);
-        expect(call?.maxOutputTokens).toBe(AiSdkQuizGenerator.MAX_OUTPUT_TOKENS);
+        expect(call?.maxOutputTokens).toBe(QuizGeneratorAiSdkAdapter.MAX_OUTPUT_TOKENS);
     });
 
     it("tries Groq gpt-oss, Groq Qwen, then OpenRouter GLM by default", () => {
-        const names = AiSdkQuizGenerator.DEFAULT_MODELS.map((model) => AiSdkQuizGenerator.nameOf(model));
+        const names = QuizGeneratorAiSdkAdapter.DEFAULT_MODELS.map((model) => QuizGeneratorAiSdkAdapter.nameOf(model));
 
         expect(names).toEqual([
             "groq.chat/openai/gpt-oss-120b",
@@ -140,7 +140,7 @@ describe("AiSdkQuizGenerator", () => {
     it("sends the house rules inside house_rules tags", async () => {
         const model = answeringModel("first", VALID_QUIZ);
 
-        await new AiSdkQuizGenerator([model]).generate(HOUSE_RULES);
+        await new QuizGeneratorAiSdkAdapter([model]).generate(HOUSE_RULES);
 
         expect(JSON.stringify(model.doGenerateCalls[0]?.prompt)).toContain(
             JSON.stringify(`<house_rules>\n${HOUSE_RULES.content}\n</house_rules>`).slice(1, -1),

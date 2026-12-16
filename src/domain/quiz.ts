@@ -10,6 +10,8 @@ export type QuizProps = {
     readonly buildingId: string;
     readonly version: number;
     readonly houseRulesHash: string;
+    readonly generatedBy: string;
+    readonly judgedBy: string;
     readonly questions: readonly Question[];
 };
 
@@ -21,6 +23,8 @@ export type QuizCandidates = {
     readonly buildingId: string;
     readonly version: number;
     readonly houseRules: HouseRules;
+    readonly generatedBy: string;
+    readonly judgedBy: string;
     readonly candidates: readonly QuestionCandidate[];
 };
 
@@ -38,6 +42,8 @@ export class Quiz {
     readonly buildingId: string;
     readonly version: number;
     readonly houseRulesHash: string;
+    readonly generatedBy: string;
+    readonly judgedBy: string;
     readonly questions: readonly Question[];
     readonly weights: readonly number[];
 
@@ -45,9 +51,13 @@ export class Quiz {
         this.buildingId = props.buildingId;
         this.version = props.version;
         this.houseRulesHash = props.houseRulesHash;
+        this.generatedBy = props.generatedBy;
+        this.judgedBy = props.judgedBy;
         this.questions = Object.freeze([...props.questions]);
         this.assertNotBlank(this.buildingId, "building id");
         this.assertNotBlank(this.houseRulesHash, "house-rules hash");
+        this.assertNotBlank(this.generatedBy, "generating model");
+        this.assertNotBlank(this.judgedBy, "judging model");
         this.assertPositiveVersion();
         this.assertQuestionCount();
         this.assertUniqueQuestionIds();
@@ -55,12 +65,12 @@ export class Quiz {
         Object.freeze(this);
     }
 
-    static create({ buildingId, version, houseRules, candidates }: QuizCandidates): QuizCreation {
+    static create({ houseRules, candidates, ...identity }: QuizCandidates): QuizCreation {
         const reviews = candidates.map((candidate, index) => Quiz.reviewCandidate(candidate, index, houseRules));
         const questions = Quiz.sortByRisk(reviews.filter((review) => review instanceof Question));
         const rejected = reviews.flatMap((review) => (review instanceof Question ? [] : [review]));
         if (questions.length < Quiz.MIN_QUESTIONS) throw new NotEnoughQuestionsError(questions.length, rejected);
-        const quiz = new Quiz({ buildingId, version, houseRulesHash: houseRules.contentHash, questions });
+        const quiz = new Quiz({ ...identity, houseRulesHash: houseRules.contentHash, questions });
         return { quiz, rejected };
     }
 

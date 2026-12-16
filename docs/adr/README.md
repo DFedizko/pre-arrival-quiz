@@ -18,3 +18,5 @@ Architecture decisions are recorded as ADRs in the [MADR 4.0](https://adr.github
   build; no `--no-verify`.
 - [0008 Quiz versions per building](0008-quiz-versions-per-building.md): one immutable quiz version per
   building for every guest; regenerate once, then the last approved version, then HTTP 503.
+- [0009 SQLite without an ORM or migrations](0009-sqlite-without-orm-or-migrations.md): Node's built-in
+  `node:sqlite`, plain SQL in a `schema.sql` applied at startup; delete `data/quiz.db` on a schema change.

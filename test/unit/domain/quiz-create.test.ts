@@ -10,8 +10,10 @@ const MADE_UP = generatedQuestion({ text: "When is check-out?", sourceQuote: "Ch
 const replaceAt = (index: number, candidate: (typeof HARBOR_LOFTS_QUESTIONS)[number]) =>
     HARBOR_LOFTS_QUESTIONS.map((original, position) => (position === index ? candidate : original));
 
+const MODELS = { generatedBy: "stub/generator", judgedBy: "stub/judge" };
+
 const build = (candidates: typeof HARBOR_LOFTS_QUESTIONS) =>
-    Quiz.create({ buildingId: "sample", version: 2, houseRules: HOUSE_RULES, candidates });
+    Quiz.create({ buildingId: "sample", version: 2, houseRules: HOUSE_RULES, ...MODELS, candidates });
 
 const ids = (quiz: Quiz) => quiz.questions.map((question) => question.id);
 
@@ -19,10 +21,11 @@ const withRisks = (risks: readonly QuestionRisk[]) =>
     HARBOR_LOFTS_QUESTIONS.map((candidate, index) => ({ ...candidate, risk: risks[index] ?? candidate.risk }));
 
 describe("Quiz.create", () => {
-    it("builds a quiz of the building, version and house-rules hash, in generated order", () => {
+    it("builds a quiz of the building, version, hash and models, in generated order", () => {
         const { quiz, rejected } = build(HARBOR_LOFTS_QUESTIONS);
 
         expect(quiz).toMatchObject({ buildingId: "sample", version: 2, houseRulesHash: HOUSE_RULES.contentHash });
+        expect(quiz).toMatchObject(MODELS);
         expect(ids(quiz)).toEqual(["q1", "q2", "q3", "q4", "q5", "q6"]);
         expect(quiz.questions[2]).toMatchObject({ text: HARBOR_LOFTS_QUESTIONS[2]?.text, isMultipleAnswer: true });
         expect(rejected).toEqual([]);

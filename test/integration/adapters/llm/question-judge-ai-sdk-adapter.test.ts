@@ -1,7 +1,7 @@
 import { APICallError } from "ai";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AiSdkQuestionJudge } from "../../../../src/adapters/llm/ai-sdk-question-judge.ts";
-import { AiSdkQuizGenerator } from "../../../../src/adapters/llm/ai-sdk-quiz-generator.ts";
+import { QuestionJudgeAiSdkAdapter } from "../../../../src/adapters/llm/question-judge-ai-sdk-adapter.ts";
+import { QuizGeneratorAiSdkAdapter } from "../../../../src/adapters/llm/quiz-generator-ai-sdk-adapter.ts";
 import { QuestionJudgingFailedError } from "../../../../src/application/errors/question-judging-failed-error.ts";
 import { HouseRules } from "../../../../src/domain/house-rules.ts";
 import { PINE_COURT_QUESTIONS } from "../../../__fixtures__/generated-quizzes.fixture.ts";
@@ -25,7 +25,7 @@ const rejectAt = (rejectedIndex: number) => ({
 });
 
 const judgeWith = (models: ReturnType<typeof answeringModel>[], generatingModel = GENERATOR) =>
-    new AiSdkQuestionJudge(models).judge({
+    new QuestionJudgeAiSdkAdapter(models).judge({
         houseRules: HOUSE_RULES,
         candidates: PINE_COURT_QUESTIONS,
         generatingModel,
@@ -81,9 +81,11 @@ const useFakeClock = () => {
 const ALL_INDEXES = [0, 1, 2, 3, 4, 5];
 const GROQ_FREE_OUTPUT_PER_MINUTE = 1_000;
 const QWEN_JUDGE_CAP = 900;
-const DEFAULT_JUDGE_NAMES = AiSdkQuestionJudge.DEFAULT_MODELS.map((model) => AiSdkQuizGenerator.nameOf(model));
+const DEFAULT_JUDGE_NAMES = QuestionJudgeAiSdkAdapter.DEFAULT_MODELS.map((model) =>
+    QuizGeneratorAiSdkAdapter.nameOf(model),
+);
 
-describe("AiSdkQuestionJudge", () => {
+describe("QuestionJudgeAiSdkAdapter", () => {
     afterEach(() => {
         vi.restoreAllMocks();
         vi.useRealTimers();
@@ -110,7 +112,7 @@ describe("AiSdkQuestionJudge", () => {
         const judgement = await judgeWith([answeringModel("judge", { verdicts })]);
 
         expect(judgement.supportedIndexes).toEqual([0, 1, 3, 4, 5]);
-        expect(judgement.rejected).toEqual([{ index: 2, reason: AiSdkQuestionJudge.MISSING_VERDICT }]);
+        expect(judgement.rejected).toEqual([{ index: 2, reason: QuestionJudgeAiSdkAdapter.MISSING_VERDICT }]);
     });
 
     it("rejects a question when any of its verdicts is unsupported", async () => {
@@ -160,7 +162,7 @@ describe("AiSdkQuestionJudge", () => {
         useFakeClock();
         const judging = judgeWith([hangingModel("slow"), answeringModel("judge", supportAll())]);
 
-        await vi.advanceTimersByTimeAsync(AiSdkQuestionJudge.TIMEOUT_MS);
+        await vi.advanceTimersByTimeAsync(QuestionJudgeAiSdkAdapter.TIMEOUT_MS);
 
         expect((await judging).modelName).toBe("mock-provider/judge");
     });
@@ -196,7 +198,7 @@ describe("AiSdkQuestionJudge", () => {
         ]);
     });
 
-    it.each(AiSdkQuizGenerator.DEFAULT_MODELS.map((model) => AiSdkQuizGenerator.nameOf(model)))(
+    it.each(QuizGeneratorAiSdkAdapter.DEFAULT_MODELS.map((model) => QuizGeneratorAiSdkAdapter.nameOf(model)))(
         "keeps two default judges when %s generated the quiz",
         (generatingModel) => {
             expect(DEFAULT_JUDGE_NAMES.filter((name) => name !== generatingModel).length).toBeGreaterThanOrEqual(2);
@@ -206,7 +208,7 @@ describe("AiSdkQuestionJudge", () => {
     it("sends Qwen a cap under Groq's free limit and leaves reasoning judges uncapped", async () => {
         const sentCaps = stubProviders();
 
-        await captureFailure(new AiSdkQuestionJudge().judge(TO_JUDGE));
+        await captureFailure(new QuestionJudgeAiSdkAdapter().judge(TO_JUDGE));
 
         expect(sentCaps).toEqual([
             { model: "qwen/qwen3.8-27b", maxTokens: QWEN_JUDGE_CAP },

@@ -1,5 +1,5 @@
-import { AiSdkQuizGenerator } from "./adapters/llm/ai-sdk-quiz-generator.ts";
 import { APP_NAME } from "./app-name.ts";
+import { createGenerateQuiz } from "./composition.ts";
 
-new AiSdkQuizGenerator();
+createGenerateQuiz();
 console.log(APP_NAME);

@@ -95,7 +95,7 @@ Integration and e2e tests use real infrastructure we run ourselves. Only paid or
 
 - A real database created for the test run: SQLite in a temp file or in memory, migrated like production.
 - A real HTTP server on port 0 (the OS picks a free port), closed in `afterAll`.
-- A local `node:http` server instead of the internet, as in `http-house-rules-source.test.ts`:
+- A local `node:http` server instead of the internet, as in `house-rules-source-http-adapter.test.ts`:
 
 ```ts
 const listen = async (server: Server) => {

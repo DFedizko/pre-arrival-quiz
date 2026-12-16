@@ -1,7 +1,7 @@
 import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { HttpHouseRulesSource } from "../../../../src/adapters/house-rules/http-house-rules-source.ts";
+import { HouseRulesSourceHttpAdapter } from "../../../../src/adapters/house-rules/house-rules-source-http-adapter.ts";
 import { HouseRulesUnavailableError } from "../../../../src/application/errors/house-rules-unavailable-error.ts";
 import { FIXTURE_FILES, hashFixture, readFixture } from "../../__fixtures__/house-rules.fixture.ts";
 
@@ -14,7 +14,7 @@ const send = (status: number, body: string | Buffer) => (response: ServerRespons
 
 const ROUTES: Record<string, (response: ServerResponse) => void> = {
     "/missing.md": send(404, "Not found"),
-    "/oversize.md": send(200, "a".repeat(HttpHouseRulesSource.MAX_CONTENT_LENGTH + 1)),
+    "/oversize.md": send(200, "a".repeat(HouseRulesSourceHttpAdapter.MAX_CONTENT_LENGTH + 1)),
     "/empty.md": send(200, ""),
     "/slow.md": () => undefined,
 };
@@ -32,8 +32,8 @@ const listen = async (server: Server) => {
 
 const close = (server: Server) => new Promise((resolve) => server.close(resolve));
 
-describe("HttpHouseRulesSource", () => {
-    const source = new HttpHouseRulesSource(TEST_TIMEOUT_MS);
+describe("HouseRulesSourceHttpAdapter", () => {
+    const source = new HouseRulesSourceHttpAdapter(TEST_TIMEOUT_MS);
     const server = createServer((request, response) => {
         const path = request.url ?? "/";
         const handler = ROUTES[path];

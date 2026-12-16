@@ -3,11 +3,11 @@ import { QuestionJudgingFailedError } from "../../application/errors/question-ju
 import type { QuestionJudge, QuestionJudgement, QuestionsToJudge } from "../../application/ports/question-judge.ts";
 import { type QuestionVerdicts, questionVerdictsSchema } from "../../application/schemas/question-verdicts-schema.ts";
 import type { RejectedCandidate } from "../../domain/errors/not-enough-questions-error.ts";
-import { AiSdkQuizGenerator } from "./ai-sdk-quiz-generator.ts";
+import { QuizGeneratorAiSdkAdapter } from "./quiz-generator-ai-sdk-adapter.ts";
 import { GLM_5_3_FREE, GPT_OSS_120B, QWEN_3_8_27B_NO_THINKING } from "./models.ts";
 import { JUDGE_QUESTIONS_INSTRUCTIONS, renderJudgeQuestionsPrompt } from "./prompts/judge-questions-prompt.ts";
 
-export class AiSdkQuestionJudge implements QuestionJudge {
+export class QuestionJudgeAiSdkAdapter implements QuestionJudge {
     static readonly TIMEOUT_MS = 30_000;
     static readonly MAX_RETRIES = 0;
     static readonly MISSING_VERDICT = "The judge gave no verdict for this question";
@@ -16,7 +16,7 @@ export class AiSdkQuestionJudge implements QuestionJudge {
 
     private readonly models: readonly LanguageModel[];
 
-    constructor(models: readonly LanguageModel[] = AiSdkQuestionJudge.DEFAULT_MODELS) {
+    constructor(models: readonly LanguageModel[] = QuestionJudgeAiSdkAdapter.DEFAULT_MODELS) {
         this.models = models;
     }
 
@@ -27,11 +27,11 @@ export class AiSdkQuestionJudge implements QuestionJudge {
     private async tryModel(index: number, questions: QuestionsToJudge, failures: string[]): Promise<QuestionJudgement> {
         const model = this.models[index];
         if (!model) throw new QuestionJudgingFailedError(failures);
-        const modelName = AiSdkQuizGenerator.nameOf(model);
+        const modelName = QuizGeneratorAiSdkAdapter.nameOf(model);
         if (modelName === questions.generatingModel) {
             return this.tryModel(index + 1, questions, [
                 ...failures,
-                `${modelName}: ${AiSdkQuestionJudge.SKIPPED_GENERATOR}`,
+                `${modelName}: ${QuestionJudgeAiSdkAdapter.SKIPPED_GENERATOR}`,
             ]);
         }
         try {
@@ -51,13 +51,13 @@ export class AiSdkQuestionJudge implements QuestionJudge {
             instructions: JUDGE_QUESTIONS_INSTRUCTIONS,
             prompt: renderJudgeQuestionsPrompt(houseRules.content, candidates),
             output: Output.object({ schema: questionVerdictsSchema }),
-            maxRetries: AiSdkQuestionJudge.MAX_RETRIES,
-            abortSignal: AbortSignal.timeout(AiSdkQuestionJudge.TIMEOUT_MS),
+            maxRetries: QuestionJudgeAiSdkAdapter.MAX_RETRIES,
+            abortSignal: AbortSignal.timeout(QuestionJudgeAiSdkAdapter.TIMEOUT_MS),
         });
         const rejected = candidates.flatMap((_, index) => this.rejectionOf(output, index));
         const rejectedIndexes = new Set(rejected.map((rejection) => rejection.index));
         return {
-            modelName: AiSdkQuizGenerator.nameOf(model),
+            modelName: QuizGeneratorAiSdkAdapter.nameOf(model),
             supportedIndexes: candidates.flatMap((_, index) => (rejectedIndexes.has(index) ? [] : [index])),
             rejected,
         };
@@ -65,7 +65,7 @@ export class AiSdkQuestionJudge implements QuestionJudge {
 
     private rejectionOf({ verdicts }: QuestionVerdicts, index: number): RejectedCandidate[] {
         const ownVerdicts = verdicts.filter((verdict) => verdict.index === index);
-        if (ownVerdicts.length === 0) return [{ index, reason: AiSdkQuestionJudge.MISSING_VERDICT }];
+        if (ownVerdicts.length === 0) return [{ index, reason: QuestionJudgeAiSdkAdapter.MISSING_VERDICT }];
         const unsupported = ownVerdicts.find((verdict) => !verdict.supported);
         return unsupported ? [{ index, reason: unsupported.reason }] : [];
     }

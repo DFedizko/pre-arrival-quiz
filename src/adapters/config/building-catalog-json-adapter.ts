@@ -4,13 +4,13 @@ import type { BuildingCatalog } from "../../application/ports/building-catalog.t
 import { buildingsConfigSchema } from "../../application/schemas/buildings-config-schema.ts";
 import type { Building } from "../../domain/building.ts";
 
-export class JsonBuildingCatalog implements BuildingCatalog {
+export class BuildingCatalogJsonAdapter implements BuildingCatalog {
     static readonly DEFAULT_PATH = new URL("../../../config/buildings.json", import.meta.url);
 
     private readonly path: string | URL;
     private buildings: Promise<readonly Building[]> | undefined;
 
-    constructor(path: string | URL = JsonBuildingCatalog.DEFAULT_PATH) {
+    constructor(path: string | URL = BuildingCatalogJsonAdapter.DEFAULT_PATH) {
         this.path = path;
     }
 

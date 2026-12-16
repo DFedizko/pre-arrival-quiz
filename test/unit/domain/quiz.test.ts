@@ -5,12 +5,16 @@ import { buildQuestion, buildQuestions } from "./__fixtures__/questions.fixture.
 
 const BUILDING_ID = "harbor-lofts";
 const HOUSE_RULES_HASH = "a".repeat(64);
+const GENERATED_BY = "groq/openai/gpt-oss-120b";
+const JUDGED_BY = "groq/qwen/qwen3-32b";
 
 const createQuiz = (props: Partial<QuizProps> = {}) =>
     new Quiz({
         buildingId: BUILDING_ID,
         version: 1,
         houseRulesHash: HOUSE_RULES_HASH,
+        generatedBy: GENERATED_BY,
+        judgedBy: JUDGED_BY,
         questions: buildQuestions(5),
         ...props,
     });
@@ -72,6 +76,20 @@ describe("Quiz", () => {
 
         it.each(["", "  "])("rejects an empty house-rules hash %j", (houseRulesHash) => {
             expect(() => createQuiz({ houseRulesHash })).toThrow(DomainError);
+        });
+
+        it("keeps the models that generated and judged it", () => {
+            const quiz = createQuiz();
+
+            expect(quiz).toMatchObject({ generatedBy: GENERATED_BY, judgedBy: JUDGED_BY });
+        });
+
+        it.each(["", "  "])("rejects an empty generating model %j", (generatedBy) => {
+            expect(() => createQuiz({ generatedBy })).toThrow(DomainError);
+        });
+
+        it.each(["", "  "])("rejects an empty judging model %j", (judgedBy) => {
+            expect(() => createQuiz({ judgedBy })).toThrow(DomainError);
         });
     });
 

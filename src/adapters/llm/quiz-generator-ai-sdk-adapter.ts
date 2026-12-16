@@ -6,7 +6,7 @@ import type { HouseRules } from "../../domain/house-rules.ts";
 import { GLM_5_3_FREE, GPT_OSS_120B, QWEN_3_8_27B } from "./models.ts";
 import { GENERATE_QUIZ_INSTRUCTIONS, renderGenerateQuizPrompt } from "./prompts/generate-quiz-prompt.ts";
 
-export class AiSdkQuizGenerator implements QuizGenerator {
+export class QuizGeneratorAiSdkAdapter implements QuizGenerator {
     static readonly TIMEOUT_MS = 30_000;
     static readonly MAX_OUTPUT_TOKENS = 4_096;
     static readonly MAX_RETRIES = 0;
@@ -14,7 +14,7 @@ export class AiSdkQuizGenerator implements QuizGenerator {
 
     private readonly models: readonly LanguageModel[];
 
-    constructor(models: readonly LanguageModel[] = AiSdkQuizGenerator.DEFAULT_MODELS) {
+    constructor(models: readonly LanguageModel[] = QuizGeneratorAiSdkAdapter.DEFAULT_MODELS) {
         this.models = models;
     }
 
@@ -35,7 +35,7 @@ export class AiSdkQuizGenerator implements QuizGenerator {
             const reason = error instanceof Error ? error.message : String(error);
             return this.tryModel(index + 1, houseRules, [
                 ...failures,
-                `${AiSdkQuizGenerator.nameOf(model)}: ${reason}`,
+                `${QuizGeneratorAiSdkAdapter.nameOf(model)}: ${reason}`,
             ]);
         }
     }
@@ -46,10 +46,10 @@ export class AiSdkQuizGenerator implements QuizGenerator {
             instructions: GENERATE_QUIZ_INSTRUCTIONS,
             prompt: renderGenerateQuizPrompt(houseRules.content),
             output: Output.object({ schema: generatedQuizSchema }),
-            maxOutputTokens: AiSdkQuizGenerator.MAX_OUTPUT_TOKENS,
-            maxRetries: AiSdkQuizGenerator.MAX_RETRIES,
-            abortSignal: AbortSignal.timeout(AiSdkQuizGenerator.TIMEOUT_MS),
+            maxOutputTokens: QuizGeneratorAiSdkAdapter.MAX_OUTPUT_TOKENS,
+            maxRetries: QuizGeneratorAiSdkAdapter.MAX_RETRIES,
+            abortSignal: AbortSignal.timeout(QuizGeneratorAiSdkAdapter.TIMEOUT_MS),
         });
-        return { modelName: AiSdkQuizGenerator.nameOf(model), quiz: output };
+        return { modelName: QuizGeneratorAiSdkAdapter.nameOf(model), quiz: output };
     }
 }
