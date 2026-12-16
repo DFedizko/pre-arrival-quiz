@@ -4,6 +4,7 @@ import { QuizGeneratorAiSdkAdapter } from "../../../../src/adapters/llm/quiz-gen
 import { QuizGenerationFailedError } from "../../../../src/application/errors/quiz-generation-failed-error.ts";
 import { HouseRules } from "../../../../src/domain/house-rules.ts";
 import { PINE_COURT_QUESTIONS } from "../../../__fixtures__/generated-quizzes.fixture.ts";
+import { SpanRecorder, tracedMetadata } from "../__fixtures__/span-recorder.fixture.ts";
 import { answeringModel, failingModel, hangingModel } from "./__stubs__/quiz-models.stub.ts";
 
 const HOUSE_RULES = new HouseRules({
@@ -12,6 +13,8 @@ const HOUSE_RULES = new HouseRules({
 });
 const VALID_QUIZ = { questions: PINE_COURT_QUESTIONS };
 const SCHEMA_INVALID_QUIZ = { questions: PINE_COURT_QUESTIONS.slice(0, 2) };
+
+const recorder = new SpanRecorder();
 
 const providerError = () =>
     new APICallError({
@@ -50,9 +53,10 @@ const passTimeout = async <T>(generation: Promise<T>) => {
 };
 
 describe("QuizGeneratorAiSdkAdapter", () => {
-    afterEach(() => {
+    afterEach(async () => {
         vi.restoreAllMocks();
         vi.useRealTimers();
+        await recorder.stop();
     });
 
     it("returns the first model's schema-valid quiz", async () => {
@@ -144,6 +148,20 @@ describe("QuizGeneratorAiSdkAdapter", () => {
 
         expect(JSON.stringify(model.doGenerateCalls[0]?.prompt)).toContain(
             JSON.stringify(`<house_rules>\n${HOUSE_RULES.content}\n</house_rules>`).slice(1, -1),
+        );
+    });
+
+    it("traces each fallback hop as generate-quiz with the house rules", async () => {
+        recorder.start();
+        const models = [failingModel("down", providerError()), answeringModel("second", VALID_QUIZ)];
+
+        await new QuizGeneratorAiSdkAdapter(models).generate(HOUSE_RULES);
+
+        expect(recorder.attributes).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({ "gen_ai.agent.name": QuizGeneratorAiSdkAdapter.FUNCTION_ID }),
+                ...[0, 1].map((hop) => expect.objectContaining(tracedMetadata(HOUSE_RULES, hop))),
+            ]),
         );
     });
 });

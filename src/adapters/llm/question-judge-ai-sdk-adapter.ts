@@ -12,6 +12,7 @@ export class QuestionJudgeAiSdkAdapter implements QuestionJudge {
     static readonly MAX_RETRIES = 0;
     static readonly MISSING_VERDICT = "The judge gave no verdict for this question";
     static readonly SKIPPED_GENERATOR = "generated the quiz";
+    static readonly FUNCTION_ID = "judge-questions";
     static readonly DEFAULT_MODELS: readonly LanguageModel[] = [QWEN_3_8_27B_NO_THINKING, GPT_OSS_120B, GLM_5_3_FREE];
 
     constructor(private readonly models: readonly LanguageModel[] = QuestionJudgeAiSdkAdapter.DEFAULT_MODELS) {}
@@ -31,7 +32,7 @@ export class QuestionJudgeAiSdkAdapter implements QuestionJudge {
             ]);
         }
         try {
-            return await this.askModel(model, questions);
+            return await this.askModel(model, questions, index);
         } catch (error) {
             const reason = error instanceof Error ? error.message : String(error);
             return this.tryModel(index + 1, questions, [...failures, `${modelName}: ${reason}`]);
@@ -41,6 +42,7 @@ export class QuestionJudgeAiSdkAdapter implements QuestionJudge {
     private async askModel(
         model: LanguageModel,
         { houseRules, candidates }: QuestionsToJudge,
+        index: number,
     ): Promise<QuestionJudgement> {
         const { output } = await generateText({
             model,
@@ -49,6 +51,11 @@ export class QuestionJudgeAiSdkAdapter implements QuestionJudge {
             output: Output.object({ schema: questionVerdictsSchema }),
             maxRetries: QuestionJudgeAiSdkAdapter.MAX_RETRIES,
             abortSignal: AbortSignal.timeout(QuestionJudgeAiSdkAdapter.TIMEOUT_MS),
+            runtimeContext: QuizGeneratorAiSdkAdapter.traceContext(houseRules, index),
+            telemetry: {
+                functionId: QuestionJudgeAiSdkAdapter.FUNCTION_ID,
+                includeRuntimeContext: QuizGeneratorAiSdkAdapter.TRACED_CONTEXT,
+            },
         });
         const rejected = candidates.flatMap((_, index) => this.rejectionOf(output, index));
         const rejectedIndexes = new Set(rejected.map((rejection) => rejection.index));
