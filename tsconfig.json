@@ -7,7 +7,6 @@
         "noEmit": true,
         "types": ["node"],
         "rewriteRelativeImportExtensions": true,
-        "erasableSyntaxOnly": true,
         "verbatimModuleSyntax": true
     },
     "include": ["src", "test", "vitest.config.ts"]

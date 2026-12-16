@@ -9,7 +9,7 @@
     "scripts": {
         "typecheck": "tsc --noEmit",
         "build": "tsc -p tsconfig.build.json",
-        "watch": "node --watch --env-file-if-exists=.env src/index.ts",
+        "watch": "tsc -p tsconfig.build.json && (trap 'kill 0' EXIT; tsc -p tsconfig.build.json --watch --preserveWatchOutput & node --watch --env-file-if-exists=.env dist/index.js)",
         "start": "node --env-file-if-exists=.env dist/index.js",
         "lint": "oxlint",
         "lint:fix": "oxlint --fix",
