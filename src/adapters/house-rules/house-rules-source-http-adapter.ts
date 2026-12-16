@@ -3,13 +3,13 @@ import { HouseRulesUnavailableError } from "../../application/errors/house-rules
 import { DomainError } from "../../domain/errors/domain-error.ts";
 import { HouseRules } from "../../domain/house-rules.ts";
 
-export class HttpHouseRulesSource implements HouseRulesSource {
+export class HouseRulesSourceHttpAdapter implements HouseRulesSource {
     static readonly TIMEOUT_MS = 5_000;
     static readonly MAX_CONTENT_LENGTH = 262_144;
 
     private readonly timeoutMs: number;
 
-    constructor(timeoutMs = HttpHouseRulesSource.TIMEOUT_MS) {
+    constructor(timeoutMs = HouseRulesSourceHttpAdapter.TIMEOUT_MS) {
         this.timeoutMs = timeoutMs;
     }
 
@@ -31,7 +31,7 @@ export class HttpHouseRulesSource implements HouseRulesSource {
     }
 
     private assertSize(content: string, url: string): void {
-        if (content.length > HttpHouseRulesSource.MAX_CONTENT_LENGTH) {
+        if (content.length > HouseRulesSourceHttpAdapter.MAX_CONTENT_LENGTH) {
             throw new HouseRulesUnavailableError("content too large", url);
         }
     }
