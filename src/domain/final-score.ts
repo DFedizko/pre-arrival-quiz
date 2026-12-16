@@ -19,18 +19,22 @@ export class FinalScore {
     static fromQuestionScores(questionScores: readonly number[], questionCount: number): FinalScore {
         const weights = QuizWeights.forQuestionCount(questionCount);
         FinalScore.assertOneScorePerWeight(questionScores, weights);
-        const weightedSum = weights.reduce((sum, weight, index) => sum + weight * (questionScores[index] ?? 0), 0);
+        const weightedSum = questionScores.reduce(FinalScore.addWeightedScore, 0);
         const weightsSum = weights.reduce((sum, weight) => sum + weight, 0);
         return new FinalScore(weightedSum / weightsSum);
-    }
-
-    private static roundToTwoDecimals(value: number): number {
-        return Math.round(value * FinalScore.ROUNDING_FACTOR) / FinalScore.ROUNDING_FACTOR;
     }
 
     private static assertOneScorePerWeight(questionScores: readonly number[], weights: readonly number[]): void {
         if (questionScores.length !== weights.length) {
             throw new DomainError(`Expected ${weights.length} question scores, got ${questionScores.length}`);
         }
+    }
+
+    private static addWeightedScore(this: void, sum: number, score: number, index: number): number {
+        return sum + QuizWeights.weightAt(index) * score;
+    }
+
+    private static roundToTwoDecimals(value: number): number {
+        return Math.round(value * FinalScore.ROUNDING_FACTOR) / FinalScore.ROUNDING_FACTOR;
     }
 }

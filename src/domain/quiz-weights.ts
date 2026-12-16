@@ -8,7 +8,11 @@ export class QuizWeights {
 
     static forQuestionCount(questionCount: number): readonly number[] {
         QuizWeights.assertQuestionCount(questionCount);
-        return Array.from({ length: questionCount }, QuizWeights.weightAt);
+        return Array.from({ length: questionCount }, (_, index) => QuizWeights.weightAt(index));
+    }
+
+    static weightAt(questionIndex: number): number {
+        return QuizWeights.FIRST_WEIGHT * QuizWeights.GROWTH_RATE ** questionIndex;
     }
 
     private static assertQuestionCount(questionCount: number): void {
@@ -21,9 +25,5 @@ export class QuizWeights {
                 `A quiz has ${QuizWeights.MIN_QUESTIONS} to ${QuizWeights.MAX_QUESTIONS} questions, got ${questionCount}`,
             );
         }
-    }
-
-    private static weightAt(this: void, _: unknown, index: number): number {
-        return QuizWeights.FIRST_WEIGHT * QuizWeights.GROWTH_RATE ** index;
     }
 }

@@ -23,6 +23,10 @@ describe("QuizWeights", () => {
         expect(QuizWeights.forQuestionCount(6)[0]).toBe(1);
     });
 
+    it("gives the weight of one question by its index", () => {
+        expect(QuizWeights.weightAt(2)).toBeCloseTo(1.21);
+    });
+
     it.each([4, 9, 0, -1, 5.5])("rejects %s questions", (count) => {
         expect(() => QuizWeights.forQuestionCount(count)).toThrow(DomainError);
     });
