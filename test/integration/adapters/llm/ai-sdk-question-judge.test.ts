@@ -93,6 +93,23 @@ describe("AiSdkQuestionJudge", () => {
         expect(judgement.rejected).toEqual([{ index: 2, reason: AiSdkQuestionJudge.MISSING_VERDICT }]);
     });
 
+    it("rejects a question when any of its verdicts is unsupported", async () => {
+        const verdicts = [...supportAll().verdicts, { index: 3, supported: false, reason: WRONG_ANSWER }];
+
+        const judgement = await judgeWith([answeringModel("judge", { verdicts })]);
+
+        expect(judgement.supportedIndexes).toEqual([0, 1, 2, 4, 5]);
+        expect(judgement.rejected).toEqual([{ index: 3, reason: WRONG_ANSWER }]);
+    });
+
+    it("ignores verdicts for questions that do not exist", async () => {
+        const verdicts = [...supportAll().verdicts, { index: 9, supported: false, reason: WRONG_ANSWER }];
+
+        const judgement = await judgeWith([answeringModel("judge", { verdicts })]);
+
+        expect(judgement).toMatchObject({ supportedIndexes: ALL_INDEXES, rejected: [] });
+    });
+
     it("judges the whole quiz in one call", async () => {
         const model = answeringModel("judge", supportAll());
 

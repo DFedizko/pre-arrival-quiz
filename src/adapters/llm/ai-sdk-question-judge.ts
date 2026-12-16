@@ -2,6 +2,7 @@ import { generateText, type LanguageModel, Output } from "ai";
 import { QuestionJudgingFailedError } from "../../application/errors/question-judging-failed-error.ts";
 import type { QuestionJudge, QuestionJudgement, QuestionsToJudge } from "../../application/ports/question-judge.ts";
 import { type QuestionVerdicts, questionVerdictsSchema } from "../../application/schemas/question-verdicts-schema.ts";
+import type { RejectedCandidate } from "../../domain/errors/not-enough-questions-error.ts";
 import { AiSdkQuizGenerator } from "./ai-sdk-quiz-generator.ts";
 import { GPT_OSS_120B, QWEN_3_8_27B_NO_THINKING } from "./groq-models.ts";
 import { JUDGE_QUESTIONS_INSTRUCTIONS, renderJudgeQuestionsPrompt } from "./prompts/judge-questions-prompt.ts";
@@ -55,17 +56,19 @@ export class AiSdkQuestionJudge implements QuestionJudge {
             maxRetries: AiSdkQuestionJudge.MAX_RETRIES,
             abortSignal: AbortSignal.timeout(AiSdkQuestionJudge.TIMEOUT_MS),
         });
-        const verdicts = candidates.map((_, index) => this.verdictFor(output, index));
+        const rejected = candidates.flatMap((_, index) => this.rejectionOf(output, index));
+        const rejectedIndexes = new Set(rejected.map((rejection) => rejection.index));
         return {
             modelName: AiSdkQuizGenerator.nameOf(model),
-            supportedIndexes: verdicts.flatMap((verdict, index) => (verdict?.supported ? [index] : [])),
-            rejected: verdicts.flatMap((verdict, index) =>
-                verdict?.supported ? [] : [{ index, reason: verdict?.reason ?? AiSdkQuestionJudge.MISSING_VERDICT }],
-            ),
+            supportedIndexes: candidates.flatMap((_, index) => (rejectedIndexes.has(index) ? [] : [index])),
+            rejected,
         };
     }
 
-    private verdictFor({ verdicts }: QuestionVerdicts, index: number) {
-        return verdicts.find((verdict) => verdict.index === index);
+    private rejectionOf({ verdicts }: QuestionVerdicts, index: number): RejectedCandidate[] {
+        const ownVerdicts = verdicts.filter((verdict) => verdict.index === index);
+        if (ownVerdicts.length === 0) return [{ index, reason: AiSdkQuestionJudge.MISSING_VERDICT }];
+        const unsupported = ownVerdicts.find((verdict) => !verdict.supported);
+        return unsupported ? [{ index, reason: unsupported.reason }] : [];
     }
 }
