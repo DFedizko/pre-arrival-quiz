@@ -1,0 +1,12 @@
+[
+    {
+        "id": "harbor-lofts",
+        "name": "Harbor Lofts",
+        "houseRulesUrl": "https://gist.githubusercontent.com/DFedizko/296f2281c7063ee398ab667e6c1b46b0/raw/house-rules-harbor-lofts.md"
+    },
+    {
+        "id": "pine-court",
+        "name": "Pine Court Residences",
+        "houseRulesUrl": "https://gist.githubusercontent.com/DFedizko/296f2281c7063ee398ab667e6c1b46b0/raw/house-rules-pine-court.md"
+    }
+]
