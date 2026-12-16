@@ -32,7 +32,6 @@ export type GenerateQuizOutput = {
 };
 
 export class GenerateQuiz {
-    static readonly GENERATION_ATTEMPTS = 2;
     static readonly FALLBACK_ERRORS = [
         HouseRulesUnavailableError,
         QuizGenerationFailedError,
@@ -66,7 +65,13 @@ export class GenerateQuiz {
         try {
             const houseRules = await this.houseRulesSource.fetch(building.houseRulesUrl);
             if (latest?.houseRulesHash === houseRules.contentHash) return this.toOutput(latest);
-            return this.toOutput(await this.createNextVersion(houseRules, buildingId, latest));
+            const quiz = await this.createQuiz(
+                houseRules,
+                buildingId,
+                latest ? latest.version + 1 : Quiz.FIRST_VERSION,
+            );
+            await this.quizzes.save(quiz);
+            return this.toOutput(quiz);
         } catch (error) {
             return this.toOutput(this.fallBackTo(latest, buildingId, error));
         }
@@ -77,42 +82,29 @@ export class GenerateQuiz {
             buildingId,
             version,
             houseRulesHash,
-            questions: questions.map(({ id, text, options, risk }) => ({
-                id,
-                text,
-                options: options.map((option) => ({ id: option.id, text: option.text })),
-                risk,
-            })),
+            questions: questions.map(({ id, text, options, risk }) => ({ id, text, options, risk })),
         };
     }
 
-    private async createNextVersion(houseRules: HouseRules, buildingId: string, latest?: Quiz): Promise<Quiz> {
-        const version = latest ? latest.version + 1 : Quiz.FIRST_VERSION;
-        const quiz = await this.generateQuiz(houseRules, buildingId, version, GenerateQuiz.GENERATION_ATTEMPTS);
-        await this.quizzes.save(quiz);
-        return quiz;
-    }
-
-    private async generateQuiz(
+    private async createQuiz(
         houseRules: HouseRules,
         buildingId: string,
         version: number,
-        attemptsLeft: number,
+        canRetry = true,
     ): Promise<Quiz> {
-        try {
-            return await this.generateJudgedQuiz(houseRules, buildingId, version);
-        } catch (error) {
-            if (!(error instanceof NotEnoughQuestionsError) || attemptsLeft <= 1) throw error;
-            return this.generateQuiz(houseRules, buildingId, version, attemptsLeft - 1);
-        }
-    }
-
-    private async generateJudgedQuiz(houseRules: HouseRules, buildingId: string, version: number): Promise<Quiz> {
         const { modelName, quiz } = await this.generator.generate(houseRules);
-        const candidates = quiz.questions;
-        const { supportedIndexes } = await this.judge.judge({ houseRules, candidates, generatingModel: modelName });
-        const supported = supportedIndexes.flatMap((index) => candidates[index] ?? []);
-        return Quiz.create({ buildingId, version, houseRules, candidates: supported }).quiz;
+        const { supportedIndexes } = await this.judge.judge({
+            houseRules,
+            candidates: quiz.questions,
+            generatingModel: modelName,
+        });
+        const candidates = supportedIndexes.flatMap((index) => quiz.questions[index] ?? []);
+        try {
+            return Quiz.create({ buildingId, version, houseRules, candidates }).quiz;
+        } catch (error) {
+            if (!canRetry || !(error instanceof NotEnoughQuestionsError)) throw error;
+            return this.createQuiz(houseRules, buildingId, version, false);
+        }
     }
 
     private fallBackTo(latest: Quiz | undefined, buildingId: string, error: unknown): Quiz {
