@@ -18,6 +18,8 @@ Architecture decisions are recorded as ADRs in the [MADR 4.0](https://adr.github
   build; no `--no-verify`.
 - [0008 Quiz versions per building](0008-quiz-versions-per-building.md): one immutable quiz version per
   building for every guest; regenerate once, then the last approved version, then HTTP 503.
+- [0009 Multiple-answer scoring formula](0009-multiple-answer-scoring-formula.md): correct minus wrong picks,
+  floored at 0, scaled to 4 points; the same formula scores single-answer questions.
 
 ## Adding an ADR
 
