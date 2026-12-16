@@ -7,7 +7,7 @@ import {
     HARBOR_LOFTS_QUESTIONS,
     PINE_COURT_QUESTIONS,
 } from "../../__fixtures__/generated-quizzes.fixture.ts";
-import { type FixtureFile, readFixture } from "../__fixtures__/house-rules.fixture.ts";
+import { type FixtureFile, readFixture } from "../../__fixtures__/house-rules-files.fixture.ts";
 
 const HARBOR_LOFTS = "house-rules-harbor-lofts.md";
 const PINE_COURT = "house-rules-pine-court.md";

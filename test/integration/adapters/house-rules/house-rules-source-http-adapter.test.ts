@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { HouseRulesSourceHttpAdapter } from "../../../../src/adapters/house-rules/house-rules-source-http-adapter.ts";
 import { HouseRulesUnavailableError } from "../../../../src/application/errors/house-rules-unavailable-error.ts";
-import { FIXTURE_FILES, hashFixture, readFixture } from "../../__fixtures__/house-rules.fixture.ts";
+import { FIXTURE_FILES, hashFixture, readFixture } from "../../../__fixtures__/house-rules-files.fixture.ts";
 
 const TEST_TIMEOUT_MS = 100;
 

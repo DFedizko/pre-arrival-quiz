@@ -1,7 +1,7 @@
-import type { HouseRulesSource } from "../../../src/application/ports/house-rules-source.ts";
-import { HouseRulesUnavailableError } from "../../../src/application/errors/house-rules-unavailable-error.ts";
-import { HouseRules } from "../../../src/domain/house-rules.ts";
-import { FIXTURE_FILES, readFixture } from "../__fixtures__/house-rules.fixture.ts";
+import type { HouseRulesSource } from "../../src/application/ports/house-rules-source.ts";
+import { HouseRulesUnavailableError } from "../../src/application/errors/house-rules-unavailable-error.ts";
+import { HouseRules } from "../../src/domain/house-rules.ts";
+import { FIXTURE_FILES, readFixture } from "../__fixtures__/house-rules-files.fixture.ts";
 
 export class FixtureHouseRulesSource implements HouseRulesSource {
     async fetch(url: string): Promise<HouseRules> {

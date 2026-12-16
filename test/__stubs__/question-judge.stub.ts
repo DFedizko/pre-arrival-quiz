@@ -1,8 +1,4 @@
-import type {
-    QuestionJudge,
-    QuestionJudgement,
-    QuestionsToJudge,
-} from "../../../../../src/application/ports/question-judge.ts";
+import type { QuestionJudge, QuestionJudgement, QuestionsToJudge } from "../../src/application/ports/question-judge.ts";
 
 export class StubQuestionJudge implements QuestionJudge {
     static readonly MODEL_NAME = "stub/judge";

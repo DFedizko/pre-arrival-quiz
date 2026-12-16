@@ -20,3 +20,6 @@ Architecture decisions are recorded as ADRs in the [MADR 4.0](https://adr.github
   building for every guest; regenerate once, then the last approved version, then HTTP 503.
 - [0009 SQLite without an ORM or migrations](0009-sqlite-without-orm-or-migrations.md): Node's built-in
   `node:sqlite`, plain SQL in a `schema.sql` applied at startup; delete `data/quiz.db` on a schema change.
+- [0010 Fastify with Zod, routes as inbound adapters](0010-fastify-with-zod-routes-as-adapters.md): Fastify 5
+  with `fastify-type-provider-zod`; thin routes in `src/adapters/http/routes/` validate with the application's
+  Zod schemas and call the use cases' `execute`.
