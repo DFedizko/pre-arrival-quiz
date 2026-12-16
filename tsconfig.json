@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    // TS 7 defaults `types` to []: load Node's globals explicitly.
+    "types": ["node"],
+    // Imports are written with `.ts` so Node 26 runs src/ directly;
+    // tsc rewrites them to `.js` in dist/.
+    "rewriteRelativeImportExtensions": true,
+    // Only type syntax Node's type stripping can erase (no enums, namespaces).
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src"]
+}
