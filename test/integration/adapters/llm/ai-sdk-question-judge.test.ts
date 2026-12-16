@@ -80,6 +80,7 @@ const useFakeClock = () => {
 
 const ALL_INDEXES = [0, 1, 2, 3, 4, 5];
 const GROQ_FREE_OUTPUT_PER_MINUTE = 1_000;
+const QWEN_JUDGE_CAP = 900;
 const DEFAULT_JUDGE_NAMES = AiSdkQuestionJudge.DEFAULT_MODELS.map((model) => AiSdkQuizGenerator.nameOf(model));
 
 describe("AiSdkQuestionJudge", () => {
@@ -202,17 +203,17 @@ describe("AiSdkQuestionJudge", () => {
         },
     );
 
-    it("caps each default judge's output: Qwen under Groq's free limit, reasoning models with room", async () => {
+    it("sends Qwen a cap under Groq's free limit and leaves reasoning judges uncapped", async () => {
         const sentCaps = stubProviders();
 
         await captureFailure(new AiSdkQuestionJudge().judge(TO_JUDGE));
 
         expect(sentCaps).toEqual([
-            { model: "qwen/qwen3.8-27b", maxTokens: AiSdkQuestionJudge.NO_THINKING_OUTPUT_TOKENS },
-            { model: "openai/gpt-oss-120b", maxTokens: AiSdkQuestionJudge.REASONING_OUTPUT_TOKENS },
-            { model: "z-ai/glm-5.3:free", maxTokens: AiSdkQuestionJudge.REASONING_OUTPUT_TOKENS },
+            { model: "qwen/qwen3.8-27b", maxTokens: QWEN_JUDGE_CAP },
+            { model: "openai/gpt-oss-120b", maxTokens: undefined },
+            { model: "z-ai/glm-5.3:free", maxTokens: undefined },
         ]);
-        expect(AiSdkQuestionJudge.NO_THINKING_OUTPUT_TOKENS).toBeLessThan(GROQ_FREE_OUTPUT_PER_MINUTE);
+        expect(QWEN_JUDGE_CAP).toBeLessThan(GROQ_FREE_OUTPUT_PER_MINUTE);
     });
 
     it("sends the house rules inside house_rules tags", async () => {
@@ -225,11 +226,13 @@ describe("AiSdkQuestionJudge", () => {
         );
     });
 
-    it("passes an abort signal", async () => {
+    it("passes an abort signal and no output cap of its own", async () => {
         const model = answeringModel("judge", supportAll());
 
         await judgeWith([model]);
 
-        expect(model.doGenerateCalls[0]?.abortSignal).toBeInstanceOf(AbortSignal);
+        const [call] = model.doGenerateCalls;
+        expect(call?.abortSignal).toBeInstanceOf(AbortSignal);
+        expect(call?.maxOutputTokens).toBeUndefined();
     });
 });

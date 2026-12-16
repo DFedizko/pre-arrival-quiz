@@ -11,14 +11,16 @@ export const GPT_OSS_120B = wrapLanguageModel({
 
 export const QWEN_3_8_27B = groq("qwen/qwen3.8-27b");
 
+const QWEN_NO_THINKING_MAX_TOKENS = 900;
+
 export const QWEN_3_8_27B_NO_THINKING = wrapLanguageModel({
     model: QWEN_3_8_27B,
     middleware: defaultSettingsMiddleware({
-        settings: { providerOptions: { groq: { reasoningEffort: "none" } } },
+        settings: {
+            maxOutputTokens: QWEN_NO_THINKING_MAX_TOKENS,
+            providerOptions: { groq: { reasoningEffort: "none" } },
+        },
     }),
 });
 
 export const GLM_5_3_FREE = openrouter("z-ai/glm-5.3:free");
-
-export const capOutputTokens = (model: Parameters<typeof wrapLanguageModel>[0]["model"], maxOutputTokens: number) =>
-    wrapLanguageModel({ model, middleware: defaultSettingsMiddleware({ settings: { maxOutputTokens } }) });
