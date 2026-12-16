@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HouseRules } from "../../../src/domain/house-rules.ts";
 import { NotEnoughQuestionsError } from "../../../src/domain/errors/not-enough-questions-error.ts";
 import { Quiz } from "../../../src/domain/quiz.ts";
-import { generatedQuestion, HARBOR_LOFTS_QUESTIONS } from "../../support/generated-quizzes.ts";
+import { generatedQuestion, HARBOR_LOFTS_QUESTIONS } from "../../__fixtures__/generated-quizzes.fixture.ts";
 
 const HOUSE_RULES = new HouseRules({
     sourceUrl: "https://example.test/rules.md",
