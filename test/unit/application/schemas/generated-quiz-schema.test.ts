@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generatedQuizSchema } from "../../../../src/application/schemas/generated-quiz-schema.ts";
-import { HARBOR_LOFTS_QUESTIONS } from "../../../support/generated-quizzes.ts";
+import { HARBOR_LOFTS_QUESTIONS } from "../../../__fixtures__/generated-quizzes.fixture.ts";
 
 const [FIRST] = HARBOR_LOFTS_QUESTIONS;
 

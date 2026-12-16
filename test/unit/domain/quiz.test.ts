@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DomainError } from "../../../src/domain/errors/domain-error.ts";
 import { Quiz, type QuizProps } from "../../../src/domain/quiz.ts";
-import { buildQuestion, buildQuestions } from "../../support/questions.ts";
+import { buildQuestion, buildQuestions } from "./__fixtures__/questions.fixture.ts";
 
 const BUILDING_ID = "harbor-lofts";
 const HOUSE_RULES_HASH = "a".repeat(64);

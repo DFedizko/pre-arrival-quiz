@@ -1,4 +1,4 @@
-import { Question, type QuestionOption } from "../../src/domain/question.ts";
+import { Question, type QuestionOption } from "../../../../src/domain/question.ts";
 
 export const OPTIONS: readonly QuestionOption[] = [
     { id: "A", text: "Park in the garage" },
