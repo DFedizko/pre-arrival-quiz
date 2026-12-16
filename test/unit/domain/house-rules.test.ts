@@ -42,4 +42,39 @@ describe("HouseRules", () => {
 
         expect(create).toThrow(DomainError);
     });
+
+    describe("supports", () => {
+        const rules = new HouseRules({
+            sourceUrl: SOURCE_URL,
+            content: [
+                "- Check-in opens at **4:00 PM**. Early check-in is possible only if the front desk confirms it in",
+                "  writing the same day.",
+                "- Wi-Fi: network `Sample-Guest`, password in your _welcome message_.",
+            ].join("\n"),
+        });
+
+        it.each([
+            ["verbatim", "Check-in opens at **4:00 PM**."],
+            ["without the emphasis of the rules", "Check-in opens at 4:00 PM."],
+            ["with emphasis of its own", "network *Sample-Guest*, password in your `welcome message`"],
+            ["in another case", "CHECK-IN OPENS AT 4:00 pm"],
+            ["with other whitespace and a line break", "  confirms it in\nwriting   the same day "],
+        ])("a quote %s", (_case, quote) => {
+            expect(rules.supports(quote)).toBe(true);
+        });
+
+        it.each([
+            ["a made-up quote", "Check-in opens at 2:00 PM for every guest."],
+            ["a paraphrase", "You can check in from 4:00 PM onwards."],
+            ["a quote too short to prove anything", "**4:00 PM**"],
+        ])("not %s", (_case, quote) => {
+            expect(rules.supports(quote)).toBe(false);
+        });
+
+        it("measures the minimum quote length after normalizing", () => {
+            const quote = "Check-in opens at 4:00 PM";
+            expect(rules.supports(`**${quote.slice(0, HouseRules.MIN_QUOTE_LENGTH)}** `)).toBe(true);
+            expect(rules.supports(`**${quote.slice(0, HouseRules.MIN_QUOTE_LENGTH - 1)}** `)).toBe(false);
+        });
+    });
 });
