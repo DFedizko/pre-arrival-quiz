@@ -1,0 +1,97 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Product
+
+Before arrival, every guest of a building gets a short quiz generated from that building's house rules.
+The goal is not to grade guests: it is to show the front desk which rules guests misunderstand
+(parking, noise, check-in steps, deposits), so staff can explain them before problems happen.
+
+The system is a backend agent in Node.js/TypeScript: it fetches a building's house rules, asks an LLM
+to generate the quiz, runs it for a guest, scores the answers, stores everything and exposes a REST API.
+
+## Domain glossary
+
+Use these names in code, routes and tables. Do not invent synonyms.
+
+- **Building**: a property with one house-rules source.
+- **House rules**: a Markdown page fetched from a configurable URL. Never hardcode a building's content.
+- **Quiz**: 5 to 8 questions generated from one building's house rules.
+- **Question**: a prompt with exactly 4 options. Either single-answer (one correct option) or
+  multiple-answer (two or more correct options). Each question cites the house-rules text it is based on.
+- **Attempt**: one guest answering one quiz.
+- **Answer**: the options a guest selected for one question in one attempt.
+- **Question score**: 0 to 4 points for one answer.
+- **Weight**: the weight of a question in the final score.
+- **Final score**: the weighted average of the question scores of an attempt.
+- **Most-missed report**: per building, the questions guests get wrong most, for operations staff.
+
+## Business rules (fixed, never improvise)
+
+- A quiz has between 5 and 8 questions; every question has exactly 4 options.
+- Single-answer question: 4 points if correct, 0 if wrong.
+- Multiple-answer question: between 0 and 4 points, proportional to the correctly selected options.
+  The exact formula (including whether a wrong selection costs points) is an open decision: ask before
+  implementing it, do not pick one silently.
+- Weights form a geometric sequence starting at 1.0 and growing 10% per question: 1.0, 1.1, 1.21, ...
+- Final score = sum(weight_i * score_i) / sum(weight_i).
+- Scoring is pure, deterministic and covered by unit tests.
+- The app must run against any house-rules URL without code changes. Two sample buildings live in
+  `fixtures/house-rules/`; both must always work.
+- All content is synthetic. Never add real guest data.
+
+## LLM rules
+
+- Never trust model output. Validate every generation against a schema; a malformed or partial
+  generation must never crash the quiz or reach the database.
+- Every question must be supported by the house rules: it carries a source quote, and code verifies
+  the quote exists in the fetched Markdown. Unsupported questions are rejected, never shown to a guest.
+- Every LLM call has a timeout and a fallback.
+- Prompts live in their own files as named templates, not inline strings.
+- Secrets are read from the environment. `.env.example` lists the variable names only; `.env` is
+  never committed.
+- Be explicit about what is a proof of concept: name it in the README instead of hiding it.
+
+## Commands
+
+Run `source ~/.nvm/nvm.sh && nvm use` first: the project pins Node 26 in `.nvmrc`.
+
+- `npm run typecheck`: type-check without emitting.
+- `npm run build`: compile `src/` to `dist/`.
+
+## TypeScript and modules
+
+- TypeScript 7 (native compiler), ESM (`"type": "module"`, `nodenext`).
+- Node 26 runs `src/*.ts` directly; `tsc` emits `dist/`.
+- Relative imports only, written with the `.ts` extension (`import { x } from "./scoring.ts"`);
+  `tsc` rewrites them to `.js`. No path aliases.
+- Only erasable syntax (`erasableSyntaxOnly`): no `enum`, no `namespace`, no parameter properties.
+  Use `as const` objects and union types instead of enums.
+- Type-only imports use `import type` (`verbatimModuleSyntax`).
+- TS 7 does not load `@types/*` automatically: add new global type packages to `types` in `tsconfig.json`.
+
+## Code rules
+
+- No comments. The code must explain itself through names.
+- No magic numbers or strings. Name them as UPPER_SNAKE_CASE constants, or static constants on the class
+  they belong to. Short error messages may stay inline; prompts and other long texts live in their own files.
+- No for / while loops. Use array methods (map, filter, reduce, forEach, some, every, find, flatMap,
+  Promise.all).
+- Extract logic into declarative functions or methods named with an imperative verb. The callback of a loop
+  method that does more than one trivial expression gets its own name.
+- A helper used only by a class is a private method of that class, never a non-exported function in the same
+  file. Order class members top-down (Clean Code's stepdown rule): constructor, public methods, then each
+  private method right below the method that first calls it.
+- At most 300 lines per file, one responsibility per file.
+- Variables, functions, methods and constants have at most 30 characters. Class, component and file names may
+  be longer.
+- Generated files (route trees, type definitions, lockfiles) are exempt. Never edit them by hand; regenerate
+  them with their tool, and gitignore them when the tool can rebuild them.
+
+## Workflow
+
+- Write tests first for scoring and for generation validation.
+- Commits: Conventional Commits, at most 50 characters, one line, no body, no AI signature or
+  Co-Authored-By.
+- `fixtures/house-rules/` holds the sample house rules verbatim: never edit them.
