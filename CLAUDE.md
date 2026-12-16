@@ -34,8 +34,7 @@ Use these names in code, routes and tables. Do not invent synonyms.
 - A quiz has between 5 and 8 questions; every question has exactly 4 options.
 - Single-answer question: 4 points if correct, 0 if wrong.
 - Multiple-answer question: between 0 and 4 points, proportional to the correctly selected options.
-  The exact formula (including whether a wrong selection costs points) is an open decision: ask before
-  implementing it, do not pick one silently.
+  Formula: 4 * max(0, correct picks - wrong picks) / correct options (see `docs/business/0001-multiple-answer-scoring.md`).
 - Weights form a geometric sequence starting at 1.0 and growing 10% per question: 1.0, 1.1, 1.21, ...
 - Final score = sum(weight_i * score_i) / sum(weight_i).
 - Scoring is pure, deterministic and covered by unit tests.
@@ -58,9 +57,12 @@ Use these names in code, routes and tables. Do not invent synonyms.
 
 ## Decisions
 
-Architecture decisions are recorded as ADRs in `docs/adr/`; a new architectural choice needs a new ADR.
+Decisions are recorded in MADR 4.0: architecture decisions (how the system is built) as ADRs in `docs/adr/`,
+business decisions (how the product behaves for guests and staff) in `docs/business/`. A new choice of either
+kind needs a new record; each folder's `CLAUDE.md` says how to write one.
 
 @docs/adr/README.md
+@docs/business/README.md
 
 ## Commands
 
