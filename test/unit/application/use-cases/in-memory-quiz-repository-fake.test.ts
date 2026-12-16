@@ -19,6 +19,21 @@ describe("InMemoryQuizRepository", () => {
         expect(found).toBe(latest);
     });
 
+    it("finds a saved quiz by building and version", async () => {
+        const repository = new InMemoryQuizRepository();
+        const first = buildQuiz("harbor-lofts", 1);
+        await repository.save(first);
+        await repository.save(buildQuiz("harbor-lofts", 2));
+
+        const found = await repository.find({ buildingId: "harbor-lofts", version: 1 });
+
+        expect(found).toBe(first);
+    });
+
+    it("finds nothing for a version that was never saved", async () => {
+        expect(await new InMemoryQuizRepository().find({ buildingId: "harbor-lofts", version: 1 })).toBeUndefined();
+    });
+
     it("lists every saved quiz in save order", async () => {
         const repository = new InMemoryQuizRepository();
         const quizzes = [buildQuiz("harbor-lofts", 1), buildQuiz("pine-court", 1)];

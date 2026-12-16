@@ -7,7 +7,7 @@ import { QuizVersionAlreadySavedError } from "../../application/errors/quiz-vers
 import type { QuizRepository } from "../../application/ports/quiz-repository.ts";
 import { Question, type QuestionOption } from "../../domain/question.ts";
 import type { QuestionRisk } from "../../domain/question-risk.ts";
-import { Quiz } from "../../domain/quiz.ts";
+import { Quiz, type QuizReference } from "../../domain/quiz.ts";
 
 type QuizRow = {
     readonly id: string;
@@ -34,6 +34,8 @@ export class QuizRepositorySqliteAdapter implements QuizRepository {
     static readonly DEFAULT_PATH = fileURLToPath(new URL("../../../data/quiz.db", import.meta.url));
     static readonly SCHEMA_PATH = new URL("../../../src/adapters/persistence/schema.sql", import.meta.url);
     static readonly SQLITE_CONSTRAINT_UNIQUE = 2067;
+    static readonly SELECT_QUIZ = `SELECT id, building_id AS buildingId, version, house_rules_hash AS houseRulesHash,
+        generated_by AS generatedBy, judged_by AS judgedBy FROM quizzes`;
 
     private readonly database: DatabaseSync;
 
@@ -45,12 +47,15 @@ export class QuizRepositorySqliteAdapter implements QuizRepository {
 
     async findLatest(buildingId: string): Promise<Quiz | undefined> {
         const row = this.database
-            .prepare(
-                `SELECT id, building_id AS buildingId, version, house_rules_hash AS houseRulesHash,
-                    generated_by AS generatedBy, judged_by AS judgedBy
-                FROM quizzes WHERE building_id = ? ORDER BY version DESC LIMIT 1`,
-            )
+            .prepare(`${QuizRepositorySqliteAdapter.SELECT_QUIZ} WHERE building_id = ? ORDER BY version DESC LIMIT 1`)
             .get(buildingId) as QuizRow | undefined;
+        return row && this.toQuiz(row);
+    }
+
+    async find({ buildingId, version }: QuizReference): Promise<Quiz | undefined> {
+        const row = this.database
+            .prepare(`${QuizRepositorySqliteAdapter.SELECT_QUIZ} WHERE building_id = ? AND version = ?`)
+            .get(buildingId, version) as QuizRow | undefined;
         return row && this.toQuiz(row);
     }
 

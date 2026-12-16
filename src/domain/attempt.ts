@@ -6,13 +6,8 @@ import { DomainError } from "./errors/domain-error.ts";
 import { NothingToRetakeError } from "./errors/nothing-to-retake-error.ts";
 import { FinalScore, type WeightedScore } from "./final-score.ts";
 import { Question } from "./question.ts";
-import type { Quiz, QuizAnswers } from "./quiz.ts";
+import type { Quiz, QuizAnswers, QuizReference } from "./quiz.ts";
 import { QuizWeights } from "./quiz-weights.ts";
-
-export type QuizReference = {
-    readonly buildingId: string;
-    readonly version: number;
-};
 
 export type AttemptAnswer = {
     readonly questionId: string;

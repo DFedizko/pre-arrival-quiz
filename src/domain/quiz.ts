@@ -15,6 +15,11 @@ export type QuizProps = {
     readonly questions: readonly Question[];
 };
 
+export type QuizReference = {
+    readonly buildingId: string;
+    readonly version: number;
+};
+
 export type QuizAnswers = ReadonlyMap<string, readonly string[]>;
 
 export type QuestionCandidate = Omit<QuestionProps, "id">;

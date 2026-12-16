@@ -116,6 +116,23 @@ describe("QuizRepositorySqliteAdapter", () => {
         expect(found).toMatchObject({ version: 3, houseRulesHash: "c".repeat(64) });
     });
 
+    it("finds an older version by building and version", async () => {
+        const repository = openRepository();
+        await repository.save(buildQuiz("harbor-lofts", 1, "b".repeat(64)));
+        await repository.save(buildQuiz("harbor-lofts", 2));
+
+        const found = await repository.find({ buildingId: "harbor-lofts", version: 1 });
+
+        expect(found).toMatchObject({ version: 1, houseRulesHash: "b".repeat(64) });
+    });
+
+    it("finds no quiz for a version that was never saved", async () => {
+        const repository = openRepository();
+        await repository.save(buildQuiz("harbor-lofts", 1));
+
+        expect(await repository.find({ buildingId: "harbor-lofts", version: 2 })).toBeUndefined();
+    });
+
     it("finds nothing for a building without saved quizzes", async () => {
         const repository = openRepository();
         await repository.save(buildQuiz("harbor-lofts"));
