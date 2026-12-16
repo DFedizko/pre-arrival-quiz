@@ -5,11 +5,11 @@ import { Quiz } from "../../domain/quiz.ts";
 const MIN_CORRECT_OPTIONS = 1;
 const MIN_TEXT_LENGTH = 1;
 
-const nonEmptyText = () => z.string().trim().min(MIN_TEXT_LENGTH);
+const requireText = () => z.string().trim().min(MIN_TEXT_LENGTH);
 
 export const generatedOptionSchema = z.object({
-    id: nonEmptyText(),
-    text: nonEmptyText(),
+    id: requireText(),
+    text: requireText(),
 });
 
 type GeneratedQuestionShape = {
@@ -25,10 +25,10 @@ const hasKnownCorrectIds = ({ options, correctOptionIds }: GeneratedQuestionShap
 
 export const generatedQuestionSchema = z
     .object({
-        text: nonEmptyText(),
+        text: requireText(),
         options: z.array(generatedOptionSchema).length(Question.OPTION_COUNT),
-        correctOptionIds: z.array(nonEmptyText()).min(MIN_CORRECT_OPTIONS).max(Question.OPTION_COUNT),
-        sourceQuote: nonEmptyText(),
+        correctOptionIds: z.array(requireText()).min(MIN_CORRECT_OPTIONS).max(Question.OPTION_COUNT),
+        sourceQuote: requireText(),
     })
     .refine(hasUniqueOptionIds, { message: "Option ids must be unique", path: ["options"] })
     .refine(hasKnownCorrectIds, { message: "Correct ids must be option ids", path: ["correctOptionIds"] });
