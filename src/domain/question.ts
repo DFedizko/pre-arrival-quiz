@@ -1,4 +1,5 @@
 import { DomainError } from "./errors/domain-error.ts";
+import { type QuestionRisk, RISKS_LOW_TO_HIGH } from "./question-risk.ts";
 
 export type QuestionOption = {
     readonly id: string;
@@ -11,6 +12,7 @@ export type QuestionProps = {
     readonly sourceQuote: string;
     readonly options: readonly QuestionOption[];
     readonly correctOptionIds: readonly string[];
+    readonly risk: QuestionRisk;
 };
 
 export class Question {
@@ -23,6 +25,7 @@ export class Question {
     readonly sourceQuote: string;
     readonly options: readonly QuestionOption[];
     readonly correctOptionIds: ReadonlySet<string>;
+    readonly risk: QuestionRisk;
 
     constructor(props: QuestionProps) {
         this.id = props.id;
@@ -30,12 +33,14 @@ export class Question {
         this.sourceQuote = props.sourceQuote;
         this.options = Object.freeze(props.options.map((option) => Object.freeze({ ...option })));
         this.correctOptionIds = new Set(props.correctOptionIds);
+        this.risk = props.risk;
         this.assertNotBlank(this.text, "text");
         this.assertNotBlank(this.sourceQuote, "source quote");
         this.assertFourOptions();
         this.assertUniqueOptionIds();
         this.assertSomeCorrectOption();
         this.assertKnownIds([...this.correctOptionIds]);
+        this.assertKnownRisk();
     }
 
     get isMultipleAnswer(): boolean {
@@ -76,6 +81,12 @@ export class Question {
     private assertSomeCorrectOption(): void {
         if (this.correctOptionIds.size === 0) {
             throw new DomainError("A question needs at least one correct option");
+        }
+    }
+
+    private assertKnownRisk(): void {
+        if (!RISKS_LOW_TO_HIGH.includes(this.risk)) {
+            throw new DomainError(`Unknown question risk: ${this.risk}`);
         }
     }
 

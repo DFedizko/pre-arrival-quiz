@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HouseRules } from "../../../src/domain/house-rules.ts";
 import { NotEnoughQuestionsError } from "../../../src/domain/errors/not-enough-questions-error.ts";
+import type { QuestionRisk } from "../../../src/domain/question-risk.ts";
 import { Quiz } from "../../../src/domain/quiz.ts";
 import { generatedQuestion, HARBOR_LOFTS_QUESTIONS } from "../../__fixtures__/generated-quizzes.fixture.ts";
 
@@ -27,6 +28,9 @@ const build = (candidates: typeof HARBOR_LOFTS_QUESTIONS) =>
 
 const ids = (quiz: Quiz) => quiz.questions.map((question) => question.id);
 
+const withRisks = (risks: readonly QuestionRisk[]) =>
+    HARBOR_LOFTS_QUESTIONS.map((candidate, index) => ({ ...candidate, risk: risks[index] ?? candidate.risk }));
+
 describe("Quiz.create", () => {
     it("builds a quiz of the building, version and house-rules hash, in generated order", () => {
         const { quiz, rejected } = build(HARBOR_LOFTS_QUESTIONS);
@@ -35,6 +39,30 @@ describe("Quiz.create", () => {
         expect(ids(quiz)).toEqual(["q1", "q2", "q3", "q4", "q5", "q6"]);
         expect(quiz.questions[2]).toMatchObject({ text: HARBOR_LOFTS_QUESTIONS[2]?.text, isMultipleAnswer: true });
         expect(rejected).toEqual([]);
+    });
+
+    it("orders the questions from low to high risk, keeping ids and generated order within a risk", () => {
+        const candidates = withRisks(["high", "low", "medium", "low", "high", "medium"]);
+
+        const { quiz } = build(candidates);
+
+        expect(ids(quiz)).toEqual(["q2", "q4", "q3", "q6", "q1", "q5"]);
+        expect(quiz.questions.map((question) => question.risk)).toEqual([
+            "low",
+            "low",
+            "medium",
+            "medium",
+            "high",
+            "high",
+        ]);
+    });
+
+    it("sorts only the kept questions by risk", () => {
+        const candidates = withRisks(["high", "low", "high", "low", "low", "low"]).map((candidate, index) =>
+            index === 1 ? { ...MADE_UP, risk: "low" as const } : candidate,
+        );
+
+        expect(ids(build(candidates).quiz)).toEqual(["q4", "q5", "q6", "q1", "q3"]);
     });
 
     it("accepts a quote with different whitespace and emphasis", () => {

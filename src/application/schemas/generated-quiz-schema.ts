@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Question } from "../../domain/question.ts";
+import { QuestionRisk } from "../../domain/question-risk.ts";
 import { Quiz } from "../../domain/quiz.ts";
 
 const MIN_CORRECT_OPTIONS = 1;
@@ -14,6 +15,7 @@ export const generatedQuizSchema = z.object({
                 options: z.array(z.object({ id: requireText(), text: requireText() })).length(Question.OPTION_COUNT),
                 correctOptionIds: z.array(requireText()).min(MIN_CORRECT_OPTIONS).max(Question.OPTION_COUNT),
                 sourceQuote: requireText(),
+                risk: z.enum(QuestionRisk),
             }),
         )
         .min(Quiz.MIN_QUESTIONS)

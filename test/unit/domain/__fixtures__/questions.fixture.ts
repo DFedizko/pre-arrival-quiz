@@ -14,6 +14,7 @@ export const buildQuestion = (id: string, correctOptionIds: readonly string[] = 
         sourceQuote: `Quote for ${id}`,
         options: OPTIONS,
         correctOptionIds,
+        risk: "low",
     });
 
 export const buildQuestions = (count: number) =>

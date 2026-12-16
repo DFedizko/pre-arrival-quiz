@@ -23,6 +23,7 @@ const createQuestion = (props: Partial<QuestionProps>) =>
         sourceQuote: SOURCE_QUOTE,
         options: OPTIONS,
         correctOptionIds: ["A"],
+        risk: "medium",
         ...props,
     });
 
@@ -37,6 +38,14 @@ describe("Question", () => {
             expect(multipleAnswer.sourceQuote).toBe(SOURCE_QUOTE);
             expect(multipleAnswer.options).toEqual(OPTIONS);
             expect([...multipleAnswer.correctOptionIds]).toEqual(["A", "B"]);
+        });
+
+        it("keeps its risk", () => {
+            expect(createQuestion({ risk: "high" }).risk).toBe("high");
+        });
+
+        it("rejects an unknown risk", () => {
+            expect(() => createQuestion({ risk: "extreme" as QuestionProps["risk"] })).toThrow(DomainError);
         });
 
         it.each(["", "   ", "\n\t"])("rejects an empty text %j", (text) => {
