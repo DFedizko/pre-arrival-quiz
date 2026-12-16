@@ -71,7 +71,8 @@ Run `source ~/.nvm/nvm.sh && nvm use` first: the project pins Node 26 in `.nvmrc
 - `npm run typecheck`: type-check `src/`, `test/` and the configs without emitting (`tsconfig.json`).
 - `npm run build`: compile `src/` only to `dist/` (`tsconfig.build.json`).
 - `npm start`: run the compiled `dist/index.js`, loading `.env` if it exists.
-- `npm run watch`: run `src/index.ts` and restart on change, loading `.env` if it exists.
+- `npm run watch`: compile `src/` with `tsc --watch` and restart `dist/index.js` on change, loading `.env` if it
+  exists.
 - `npm run lint`: Oxlint (type-aware); enforces the code rules below. `npm run lint:fix` applies safe fixes.
 - `npm run format`: format with Prettier; `npm run format:check` only checks.
 - `npm test`: run every Vitest project once (unit, integration, e2e).
