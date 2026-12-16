@@ -31,6 +31,8 @@ const submitFirst = (answers: QuizAnswers) =>
 
 const submitRetake = (previous: Attempt, answers: QuizAnswers) => previous.retake(LATER).submit(QUIZ, answers, LATER);
 
+const missedIds = ({ missedQuestions }: CombinedResult) => missedQuestions.map(({ id }) => id);
+
 describe("CombinedResult", () => {
     it("passes the guest at exactly 80% on a single attempt", () => {
         const result = CombinedResult.create(QUIZ, [submitFirst(AT_THRESHOLD)]);
@@ -49,7 +51,7 @@ describe("CombinedResult", () => {
     it("lists the questions still below 4 points, in quiz order", () => {
         const result = CombinedResult.create(QUIZ, [submitFirst(AT_THRESHOLD)]);
 
-        expect(result.missedQuestionIds).toEqual(["q1", "q3"]);
+        expect(missedIds(result)).toEqual(["q1", "q3"]);
     });
 
     it("combines the right first answers with the retake answers over the whole quiz", () => {
@@ -66,7 +68,8 @@ describe("CombinedResult", () => {
 
         const result = CombinedResult.create(QUIZ, [first, retake]);
 
-        expect(result).toMatchObject({ score: 3.77, percentage: 94.25, passed: true, missedQuestionIds: ["q4"] });
+        expect(result).toMatchObject({ score: 3.77, percentage: 94.25, passed: true });
+        expect(missedIds(result)).toEqual(["q4"]);
     });
 
     it("counts the latest answer to a question even when it is worse", () => {
@@ -81,7 +84,7 @@ describe("CombinedResult", () => {
 
         const result = CombinedResult.create(QUIZ, [retake, first]);
 
-        expect(result.missedQuestionIds).toEqual(["q1"]);
+        expect(missedIds(result)).toEqual(["q1"]);
         expect(result.score).toBe(3.48);
     });
 

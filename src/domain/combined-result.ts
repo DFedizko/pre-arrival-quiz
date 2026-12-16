@@ -11,9 +11,9 @@ export class CombinedResult {
         readonly score: number,
         readonly percentage: number,
         readonly passed: boolean,
-        readonly missedQuestionIds: readonly string[],
+        readonly missedQuestions: readonly Question[],
     ) {
-        Object.freeze(this.missedQuestionIds);
+        Object.freeze(this.missedQuestions);
         Object.freeze(this);
     }
 
@@ -28,12 +28,7 @@ export class CombinedResult {
         );
         const missed = quiz.questions.filter((question) => pointsOf(question) < Question.MAX_POINTS);
         const passed = percentage >= CombinedResult.PASS_THRESHOLD * FinalScore.FULL_PERCENTAGE;
-        return new CombinedResult(
-            value,
-            percentage,
-            passed,
-            missed.map(({ id }) => id),
-        );
+        return new CombinedResult(value, percentage, passed, missed);
     }
 
     private static collectLatestPoints(attempts: readonly Attempt[]): ReadonlyMap<string, number> {
