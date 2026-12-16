@@ -23,7 +23,7 @@ export type QuizCandidates = {
     readonly candidates: readonly QuestionCandidate[];
 };
 
-export type QuizFromCandidates = {
+export type QuizCreation = {
     readonly quiz: Quiz;
     readonly rejected: readonly RejectedCandidate[];
 };
@@ -54,7 +54,7 @@ export class Quiz {
         Object.freeze(this);
     }
 
-    static fromCandidates({ buildingId, version, houseRules, candidates }: QuizCandidates): QuizFromCandidates {
+    static create({ buildingId, version, houseRules, candidates }: QuizCandidates): QuizCreation {
         const reviews = candidates.map((candidate, index) => Quiz.reviewCandidate(candidate, index, houseRules));
         const questions = reviews.filter((review) => review instanceof Question);
         const rejected = reviews.flatMap((review) => (review instanceof Question ? [] : [review]));
@@ -81,9 +81,7 @@ export class Quiz {
 
     scoreAnswers(answers: QuizAnswers): FinalScore {
         this.assertKnownQuestionIds([...answers.keys()]);
-        return FinalScore.fromWeightedScores(
-            this.questions.map((question, index) => this.weighAnswer(answers, question, index)),
-        );
+        return FinalScore.create(this.questions.map((question, index) => this.weighAnswer(answers, question, index)));
     }
 
     private assertNotBlank(value: string, field: string): void {

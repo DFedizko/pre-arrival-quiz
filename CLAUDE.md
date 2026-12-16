@@ -103,6 +103,7 @@ Run `source ~/.nvm/nvm.sh && nvm use` first: the project pins Node 26 in `.nvmrc
 - A helper used only by a class is a private method of that class, never a non-exported function in the same
   file. Order class members top-down (Clean Code's stepdown rule): constructor, public methods, then each
   private method right below the method that first calls it.
+- A static factory that builds a domain object is named `create`.
 - At most 300 lines per file, one responsibility per file.
 - Variables, functions, methods and constants have at most 30 characters. Class, component and file names may
   be longer.

@@ -23,11 +23,11 @@ const replaceAt = (index: number, candidate: (typeof HARBOR_LOFTS_QUESTIONS)[num
     HARBOR_LOFTS_QUESTIONS.map((original, position) => (position === index ? candidate : original));
 
 const build = (candidates: typeof HARBOR_LOFTS_QUESTIONS) =>
-    Quiz.fromCandidates({ buildingId: "sample", version: 2, houseRules: HOUSE_RULES, candidates });
+    Quiz.create({ buildingId: "sample", version: 2, houseRules: HOUSE_RULES, candidates });
 
 const ids = (quiz: Quiz) => quiz.questions.map((question) => question.id);
 
-describe("Quiz.fromCandidates", () => {
+describe("Quiz.create", () => {
     it("builds a quiz of the building, version and house-rules hash, in generated order", () => {
         const { quiz, rejected } = build(HARBOR_LOFTS_QUESTIONS);
 

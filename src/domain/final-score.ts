@@ -20,7 +20,7 @@ export class FinalScore {
         );
     }
 
-    static fromWeightedScores(weightedScores: readonly WeightedScore[]): FinalScore {
+    static create(weightedScores: readonly WeightedScore[]): FinalScore {
         FinalScore.assertSomeScore(weightedScores);
         const weightedSum = weightedScores.reduce((sum, { weight, score }) => sum + weight * score, 0);
         const weightsSum = weightedScores.reduce((sum, { weight }) => sum + weight, 0);

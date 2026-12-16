@@ -15,7 +15,7 @@ const PINE_COURT = "house-rules-pine-court.md";
 const buildQuiz = async (file: FixtureFile, questions: readonly unknown[]) => {
     const houseRules = new HouseRules({ content: (await readFixture(file)).toString("utf8"), sourceUrl: file });
     const { questions: candidates } = generatedQuizSchema.parse({ questions });
-    return Quiz.fromCandidates({ buildingId: file, version: 1, houseRules, candidates });
+    return Quiz.create({ buildingId: file, version: 1, houseRules, candidates });
 };
 
 describe("a generated quiz for the sample buildings", () => {
