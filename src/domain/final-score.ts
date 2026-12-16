@@ -1,6 +1,10 @@
-import { DomainError } from "./domain-error.ts";
+import { DomainError } from "./errors/domain-error.ts";
 import { Question } from "./question.ts";
-import { QuizWeights } from "./quiz-weights.ts";
+
+export type WeightedScore = {
+    readonly weight: number;
+    readonly score: number;
+};
 
 export class FinalScore {
     static readonly FULL_PERCENTAGE = 100;
@@ -16,22 +20,17 @@ export class FinalScore {
         );
     }
 
-    static fromQuestionScores(questionScores: readonly number[], questionCount: number): FinalScore {
-        const weights = QuizWeights.forQuestionCount(questionCount);
-        FinalScore.assertOneScorePerWeight(questionScores, weights);
-        const weightedSum = questionScores.reduce(FinalScore.addWeightedScore, 0);
-        const weightsSum = weights.reduce((sum, weight) => sum + weight, 0);
+    static create(weightedScores: readonly WeightedScore[]): FinalScore {
+        FinalScore.assertSomeScore(weightedScores);
+        const weightedSum = weightedScores.reduce((sum, { weight, score }) => sum + weight * score, 0);
+        const weightsSum = weightedScores.reduce((sum, { weight }) => sum + weight, 0);
         return new FinalScore(weightedSum / weightsSum);
     }
 
-    private static assertOneScorePerWeight(questionScores: readonly number[], weights: readonly number[]): void {
-        if (questionScores.length !== weights.length) {
-            throw new DomainError(`Expected ${weights.length} question scores, got ${questionScores.length}`);
+    private static assertSomeScore(weightedScores: readonly WeightedScore[]): void {
+        if (weightedScores.length === 0) {
+            throw new DomainError("A final score needs at least one question score");
         }
-    }
-
-    private static addWeightedScore(this: void, sum: number, score: number, index: number): number {
-        return sum + QuizWeights.weightAt(index) * score;
     }
 
     private static roundToTwoDecimals(value: number): number {

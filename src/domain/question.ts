@@ -1,4 +1,4 @@
-import { DomainError } from "./domain-error.ts";
+import { DomainError } from "./errors/domain-error.ts";
 
 export type QuestionOption = {
     readonly id: string;
@@ -7,6 +7,8 @@ export type QuestionOption = {
 
 export type QuestionProps = {
     readonly id: string;
+    readonly text: string;
+    readonly sourceQuote: string;
     readonly options: readonly QuestionOption[];
     readonly correctOptionIds: readonly string[];
 };
@@ -17,13 +19,19 @@ export class Question {
     static readonly NO_POINTS = 0;
 
     readonly id: string;
+    readonly text: string;
+    readonly sourceQuote: string;
     readonly options: readonly QuestionOption[];
     readonly correctOptionIds: ReadonlySet<string>;
 
     constructor(props: QuestionProps) {
         this.id = props.id;
-        this.options = props.options;
+        this.text = props.text;
+        this.sourceQuote = props.sourceQuote;
+        this.options = Object.freeze(props.options.map((option) => Object.freeze({ ...option })));
         this.correctOptionIds = new Set(props.correctOptionIds);
+        this.assertNotBlank(this.text, "text");
+        this.assertNotBlank(this.sourceQuote, "source quote");
         this.assertFourOptions();
         this.assertUniqueOptionIds();
         this.assertSomeCorrectOption();
@@ -41,6 +49,12 @@ export class Question {
         const wrongPicks = selected.length - correctPicks;
         const netPicks = Math.max(Question.NO_POINTS, correctPicks - wrongPicks);
         return (Question.MAX_POINTS * netPicks) / this.correctOptionIds.size;
+    }
+
+    private assertNotBlank(value: string, field: string): void {
+        if (value.trim().length === 0) {
+            throw new DomainError(`A question ${field} must not be empty`);
+        }
     }
 
     private assertFourOptions(): void {

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { DomainError } from "../../../src/domain/domain-error.ts";
 import { QuizWeights } from "../../../src/domain/quiz-weights.ts";
 
 const WEIGHTS_FOR_FIVE = [1, 1.1, 1.21, 1.331, 1.4641];
@@ -27,7 +26,8 @@ describe("QuizWeights", () => {
         expect(QuizWeights.weightAt(2)).toBeCloseTo(1.21);
     });
 
-    it.each([4, 9, 0, -1, 5.5])("rejects %s questions", (count) => {
-        expect(() => QuizWeights.forQuestionCount(count)).toThrow(DomainError);
+    it("leaves the question count rule to the quiz", () => {
+        expect(QuizWeights).not.toHaveProperty("MIN_QUESTIONS");
+        expect(QuizWeights).not.toHaveProperty("MAX_QUESTIONS");
     });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DomainError } from "../../../src/domain/domain-error.ts";
-import { Question, type QuestionOption } from "../../../src/domain/question.ts";
+import { DomainError } from "../../../src/domain/errors/domain-error.ts";
+import { Question, type QuestionOption, type QuestionProps } from "../../../src/domain/question.ts";
 
 const OPTIONS: readonly QuestionOption[] = [
     { id: "A", text: "Park in the garage" },
@@ -13,41 +13,69 @@ const FULL_POINTS = 4;
 const HALF_POINTS = 2;
 const NO_POINTS = 0;
 
-const singleAnswer = new Question({ id: "q1", options: OPTIONS, correctOptionIds: ["A"] });
-const multipleAnswer = new Question({ id: "q2", options: OPTIONS, correctOptionIds: ["A", "B"] });
+const TEXT = "Where can you park your car?";
+const SOURCE_QUOTE = "A spot must be booked in advance";
+
+const createQuestion = (props: Partial<QuestionProps>) =>
+    new Question({
+        id: "q",
+        text: TEXT,
+        sourceQuote: SOURCE_QUOTE,
+        options: OPTIONS,
+        correctOptionIds: ["A"],
+        ...props,
+    });
+
+const singleAnswer = createQuestion({ id: "q1" });
+const multipleAnswer = createQuestion({ id: "q2", correctOptionIds: ["A", "B"] });
 
 describe("Question", () => {
     describe("construction", () => {
-        it("keeps its id, options and correct option ids", () => {
+        it("keeps its id, text, source quote, options and correct option ids", () => {
             expect(multipleAnswer.id).toBe("q2");
+            expect(multipleAnswer.text).toBe(TEXT);
+            expect(multipleAnswer.sourceQuote).toBe(SOURCE_QUOTE);
             expect(multipleAnswer.options).toEqual(OPTIONS);
             expect([...multipleAnswer.correctOptionIds]).toEqual(["A", "B"]);
         });
 
+        it.each(["", "   ", "\n\t"])("rejects an empty text %j", (text) => {
+            expect(() => createQuestion({ text })).toThrow(DomainError);
+        });
+
+        it.each(["", "   ", "\n\t"])("rejects an empty source quote %j", (sourceQuote) => {
+            expect(() => createQuestion({ sourceQuote })).toThrow(DomainError);
+        });
+
+        it("cannot have its options changed", () => {
+            expect(Object.isFrozen(singleAnswer.options)).toBe(true);
+            expect(Object.isFrozen(singleAnswer.options[0])).toBe(true);
+        });
+
         it("rejects fewer than 4 options", () => {
-            const create = () => new Question({ id: "q", options: OPTIONS.slice(0, 3), correctOptionIds: ["A"] });
+            const create = () => createQuestion({ options: OPTIONS.slice(0, 3), correctOptionIds: ["A"] });
             expect(create).toThrow(DomainError);
         });
 
         it("rejects more than 4 options", () => {
             const options = [...OPTIONS, { id: "E", text: "Extra" }];
-            const create = () => new Question({ id: "q", options, correctOptionIds: ["A"] });
+            const create = () => createQuestion({ options });
             expect(create).toThrow(DomainError);
         });
 
         it("rejects a question without a correct option", () => {
-            const create = () => new Question({ id: "q", options: OPTIONS, correctOptionIds: [] });
+            const create = () => createQuestion({ correctOptionIds: [] });
             expect(create).toThrow(DomainError);
         });
 
         it("rejects a correct option id that is not among the options", () => {
-            const create = () => new Question({ id: "q", options: OPTIONS, correctOptionIds: ["Z"] });
+            const create = () => createQuestion({ correctOptionIds: ["Z"] });
             expect(create).toThrow(DomainError);
         });
 
         it("rejects duplicate option ids", () => {
             const options = [...OPTIONS.slice(0, 3), { id: "A", text: "Same id again" }];
-            const create = () => new Question({ id: "q", options, correctOptionIds: ["A"] });
+            const create = () => createQuestion({ options });
             expect(create).toThrow(DomainError);
         });
     });
@@ -62,7 +90,7 @@ describe("Question", () => {
         });
 
         it("counts a repeated correct option id once", () => {
-            const question = new Question({ id: "q", options: OPTIONS, correctOptionIds: ["A", "A"] });
+            const question = createQuestion({ correctOptionIds: ["A", "A"] });
             expect(question.isMultipleAnswer).toBe(false);
         });
     });
@@ -103,7 +131,7 @@ describe("Question", () => {
         });
 
         it("scores a fraction of the points proportionally", () => {
-            const question = new Question({ id: "q", options: OPTIONS, correctOptionIds: ["A", "B", "C"] });
+            const question = createQuestion({ correctOptionIds: ["A", "B", "C"] });
             const twoOfThreePoints = (FULL_POINTS * 2) / 3;
             expect(question.score(["A", "B"])).toBeCloseTo(twoOfThreePoints);
         });

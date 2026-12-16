@@ -17,12 +17,11 @@ Use these names in code, routes and tables. Do not invent synonyms.
 
 - **Building**: a property with one house-rules source.
 - **House rules**: a Markdown page fetched from a configurable URL. Never hardcode a building's content.
-- **Quiz**: 5 to 8 questions generated from one building's house rules, stored as a quiz version.
-- **Quiz version**: an immutable quiz generated from one building's house rules; every guest of the building
-  takes the current version.
+- **Quiz**: 5 to 8 ordered questions generated from one building's house rules. Immutable; regenerating creates
+  a new quiz with the next version number. Every guest takes the building's latest quiz.
 - **Question**: a prompt with exactly 4 options. Either single-answer (one correct option) or
   multiple-answer (two or more correct options). Each question cites the house-rules text it is based on.
-- **Attempt**: one guest answering one quiz version; it references that version.
+- **Attempt**: one guest answering one quiz; it references that quiz.
 - **Answer**: the options a guest selected for one question in one attempt.
 - **Question score**: 0 to 4 points for one answer.
 - **Weight**: the weight of a question in the final score.
@@ -104,9 +103,12 @@ Run `source ~/.nvm/nvm.sh && nvm use` first: the project pins Node 26 in `.nvmrc
 - A helper used only by a class is a private method of that class, never a non-exported function in the same
   file. Order class members top-down (Clean Code's stepdown rule): constructor, public methods, then each
   private method right below the method that first calls it.
+- A static factory that builds a domain object is named `create`.
 - At most 300 lines per file, one responsibility per file.
 - Variables, functions, methods and constants have at most 30 characters. Class, component and file names may
   be longer.
+- `src/application/ports/` holds interfaces only; concrete application error classes live in
+  `src/application/errors/`, and domain errors live in `src/domain/errors/`.
 - Generated files (route trees, type definitions, lockfiles) are exempt. Never edit them by hand; regenerate
   them with their tool, and gitignore them when the tool can rebuild them.
 

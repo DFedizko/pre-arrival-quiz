@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { DomainError } from "../../../src/domain/domain-error.ts";
-import { FinalScore } from "../../../src/domain/final-score.ts";
+import { DomainError } from "../../../src/domain/errors/domain-error.ts";
+import { FinalScore, type WeightedScore } from "../../../src/domain/final-score.ts";
+
+const FIVE_WEIGHTS = [1, 1.1, 1.21, 1.331, 1.4641];
+
+const weigh = (scores: readonly number[]): WeightedScore[] =>
+    scores.map((score, index) => ({ weight: FIVE_WEIGHTS[index] ?? Number.NaN, score }));
 
 const MIXED_SCORES = [4, 0, 2, 4, 0];
 const WRONG_ANSWER_CONTRIBUTION = 0;
@@ -16,53 +21,43 @@ describe("FinalScore", () => {
         expect(FIVE_WEIGHTS_SUM).toBeCloseTo(6.1051);
         expect(MIXED_EXACT_VALUE).toBeCloseTo(1.9236, 4);
 
-        const finalScore = FinalScore.fromQuestionScores(MIXED_SCORES, MIXED_SCORES.length);
+        const finalScore = FinalScore.create(weigh(MIXED_SCORES));
 
         expect(finalScore.value).toBe(MIXED_ROUNDED_VALUE);
         expect(finalScore.percentage).toBe(MIXED_ROUNDED_PERCENTAGE);
     });
 
-    it("weighs later questions more than earlier ones", () => {
-        const firstRight = FinalScore.fromQuestionScores([4, 0, 0, 0, 0], 5);
-        const lastRight = FinalScore.fromQuestionScores([0, 0, 0, 0, 4], 5);
+    it("weighs a heavier question more than a lighter one", () => {
+        const firstRight = FinalScore.create(weigh([4, 0, 0, 0, 0]));
+        const lastRight = FinalScore.create(weigh([0, 0, 0, 0, 4]));
         expect(lastRight.value).toBeGreaterThan(firstRight.value);
     });
 
     it("is 4 and 100% when every answer is correct", () => {
-        const finalScore = FinalScore.fromQuestionScores([4, 4, 4, 4, 4, 4, 4, 4], 8);
+        const finalScore = FinalScore.create(weigh([4, 4, 4, 4, 4]));
         expect(finalScore.value).toBe(4);
         expect(finalScore.percentage).toBe(100);
     });
 
     it("is 0 and 0% when every answer is wrong", () => {
-        const finalScore = FinalScore.fromQuestionScores([0, 0, 0, 0, 0, 0], 6);
+        const finalScore = FinalScore.create(weigh([0, 0, 0, 0, 0]));
         expect(finalScore.value).toBe(0);
         expect(finalScore.percentage).toBe(0);
     });
 
     it("rounds to 2 decimals only at the end", () => {
-        const scores = [4 / 3, 4 / 3, 4 / 3, 4 / 3, 4 / 3];
-        const finalScore = FinalScore.fromQuestionScores(scores, scores.length);
+        const finalScore = FinalScore.create(weigh([4 / 3, 4 / 3, 4 / 3, 4 / 3, 4 / 3]));
         expect(finalScore.value).toBe(1.33);
         expect(finalScore.percentage).toBe(33.33);
     });
 
     it("keeps floating-point weights close to the exact average", () => {
-        const scores = [2, 2, 2, 2, 2, 2, 2];
-        const finalScore = FinalScore.fromQuestionScores(scores, scores.length);
+        const finalScore = FinalScore.create(weigh([2, 2, 2, 2, 2]));
         expect(finalScore.value).toBeCloseTo(2);
         expect(finalScore.percentage).toBeCloseTo(50);
     });
 
-    it("rejects fewer scores than questions", () => {
-        expect(() => FinalScore.fromQuestionScores([4, 4, 4, 4], 5)).toThrow(DomainError);
-    });
-
-    it("rejects more scores than questions", () => {
-        expect(() => FinalScore.fromQuestionScores([4, 4, 4, 4, 4, 4], 5)).toThrow(DomainError);
-    });
-
-    it("rejects a question count outside 5 to 8", () => {
-        expect(() => FinalScore.fromQuestionScores([4, 4, 4, 4], 4)).toThrow(DomainError);
+    it("rejects an empty list of scores", () => {
+        expect(() => FinalScore.create([])).toThrow(DomainError);
     });
 });
