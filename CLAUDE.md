@@ -121,6 +121,8 @@ Run `source ~/.nvm/nvm.sh && nvm use` first: the project pins Node 26 in `.nvmrc
     - `integration`: one adapter against its real dependency (DB, fixture files, AI SDK with a mocked model).
     - `e2e`: the REST API end to end, wired with fake adapters.
 - Tests never call real LLM APIs: they swap in fake adapters through the ports.
+- AI SDK code: use the installed `ai-sdk` skill (`.claude/skills/ai-sdk/`) and the version-matched docs in
+  `node_modules/ai/docs/`; never write AI SDK APIs from memory.
 - The pre-commit hook (Husky) runs lint-staged (Oxlint fix + Prettier on staged files), typecheck, tests
   and build, stopping at the first failure. Never bypass it with `--no-verify`; fix what it reports.
 - Commits: Conventional Commits, at most 50 characters, one line, no body, no AI signature or
