@@ -1,3 +1,3 @@
 export class DomainError extends Error {
-    override readonly name = "DomainError";
+    override readonly name: string = "DomainError";
 }

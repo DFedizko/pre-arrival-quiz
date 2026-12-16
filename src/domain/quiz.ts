@@ -1,6 +1,8 @@
 import { DomainError } from "./domain-error.ts";
 import { FinalScore, type WeightedScore } from "./final-score.ts";
-import type { Question } from "./question.ts";
+import type { HouseRules } from "./house-rules.ts";
+import { NotEnoughQuestionsError, type RejectedCandidate } from "./not-enough-questions-error.ts";
+import { Question, type QuestionProps } from "./question.ts";
 import { QuizWeights } from "./quiz-weights.ts";
 
 export type QuizProps = {
@@ -12,10 +14,25 @@ export type QuizProps = {
 
 export type QuizAnswers = ReadonlyMap<string, readonly string[]>;
 
+export type QuestionCandidate = Omit<QuestionProps, "id">;
+
+export type QuizCandidates = {
+    readonly buildingId: string;
+    readonly version: number;
+    readonly houseRules: HouseRules;
+    readonly candidates: readonly QuestionCandidate[];
+};
+
+export type QuizFromCandidates = {
+    readonly quiz: Quiz;
+    readonly rejected: readonly RejectedCandidate[];
+};
+
 export class Quiz {
     static readonly MIN_QUESTIONS = 5;
     static readonly MAX_QUESTIONS = 8;
     static readonly FIRST_VERSION = 1;
+    static readonly QUESTION_ID_PREFIX = "q";
 
     readonly buildingId: string;
     readonly version: number;
@@ -35,6 +52,31 @@ export class Quiz {
         this.assertUniqueQuestionIds();
         this.weights = Object.freeze(QuizWeights.forQuestionCount(this.questions.length));
         Object.freeze(this);
+    }
+
+    static fromCandidates({ buildingId, version, houseRules, candidates }: QuizCandidates): QuizFromCandidates {
+        const reviews = candidates.map((candidate, index) => Quiz.reviewCandidate(candidate, index, houseRules));
+        const questions = reviews.filter((review) => review instanceof Question);
+        const rejected = reviews.flatMap((review) => (review instanceof Question ? [] : [review]));
+        if (questions.length < Quiz.MIN_QUESTIONS) throw new NotEnoughQuestionsError(questions.length, rejected);
+        const quiz = new Quiz({ buildingId, version, houseRulesHash: houseRules.contentHash, questions });
+        return { quiz, rejected };
+    }
+
+    private static reviewCandidate(
+        candidate: QuestionCandidate,
+        index: number,
+        houseRules: HouseRules,
+    ): Question | RejectedCandidate {
+        if (!houseRules.supports(candidate.sourceQuote)) {
+            return { index, reason: "Source quote not found in the house rules" };
+        }
+        try {
+            return new Question({ id: `${Quiz.QUESTION_ID_PREFIX}${index + 1}`, ...candidate });
+        } catch (error) {
+            if (!(error instanceof DomainError)) throw error;
+            return { index, reason: error.message };
+        }
     }
 
     scoreAnswers(answers: QuizAnswers): FinalScore {
