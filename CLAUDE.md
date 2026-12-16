@@ -121,6 +121,10 @@ Run `source ~/.nvm/nvm.sh && nvm use` first: the project pins Node 26 in `.nvmrc
     - `integration`: one adapter against its real dependency (DB, fixture files, AI SDK with a mocked model).
     - `e2e`: the REST API end to end, wired with fake adapters.
 - Tests never call real LLM APIs: they swap in fake adapters through the ports.
+- Before writing or changing a test or a test double, use the `writing-tests` skill
+  (`.claude/skills/writing-tests/SKILL.md`).
+- Test doubles live next to the tests that use them, one folder per kind: `__fakes__/`, `__stubs__/`, `__mocks__/`
+  (Vitest `vi.mock` only) and `__fixtures__/`; shared ones go in the nearest common folder.
 - The pre-commit hook (Husky) runs lint-staged (Oxlint fix + Prettier on staged files), typecheck, tests
   and build, stopping at the first failure. Never bypass it with `--no-verify`; fix what it reports.
 - Commits: Conventional Commits, at most 50 characters, one line, no body, no AI signature or
