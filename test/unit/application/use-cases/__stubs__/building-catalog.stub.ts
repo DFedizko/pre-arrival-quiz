@@ -3,11 +3,7 @@ import type { BuildingCatalog } from "../../../../../src/application/ports/build
 import type { Building } from "../../../../../src/domain/building.ts";
 
 export class StubBuildingCatalog implements BuildingCatalog {
-    private readonly buildings: readonly Building[];
-
-    constructor(buildings: readonly Building[]) {
-        this.buildings = buildings;
-    }
+    constructor(private readonly buildings: readonly Building[]) {}
 
     async find(buildingId: string): Promise<Building> {
         const building = this.buildings.find((candidate) => candidate.id === buildingId);

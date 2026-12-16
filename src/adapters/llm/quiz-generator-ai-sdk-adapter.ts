@@ -12,11 +12,7 @@ export class QuizGeneratorAiSdkAdapter implements QuizGenerator {
     static readonly MAX_RETRIES = 0;
     static readonly DEFAULT_MODELS: readonly LanguageModel[] = [GPT_OSS_120B, QWEN_3_8_27B, GLM_5_3_FREE];
 
-    private readonly models: readonly LanguageModel[];
-
-    constructor(models: readonly LanguageModel[] = QuizGeneratorAiSdkAdapter.DEFAULT_MODELS) {
-        this.models = models;
-    }
+    constructor(private readonly models: readonly LanguageModel[] = QuizGeneratorAiSdkAdapter.DEFAULT_MODELS) {}
 
     static nameOf(model: LanguageModel): string {
         return typeof model === "string" ? model : `${model.provider}/${model.modelId}`;

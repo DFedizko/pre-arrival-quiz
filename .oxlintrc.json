@@ -40,7 +40,8 @@
                 "ignoreTypeIndexes": true
             }
         ],
-        "quiz/no-loops": "error"
+        "quiz/no-loops": "error",
+        "typescript/no-namespace": "error"
     },
     "overrides": [
         {

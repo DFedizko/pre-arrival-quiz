@@ -7,12 +7,11 @@ export type RejectedCandidate = {
 
 export class NotEnoughQuestionsError extends DomainError {
     override readonly name = "NotEnoughQuestionsError";
-    readonly validCount: number;
-    readonly rejected: readonly RejectedCandidate[];
 
-    constructor(validCount: number, rejected: readonly RejectedCandidate[]) {
+    constructor(
+        readonly validCount: number,
+        readonly rejected: readonly RejectedCandidate[],
+    ) {
         super(`Only ${validCount} valid questions, too few for a quiz`);
-        this.validCount = validCount;
-        this.rejected = rejected;
     }
 }

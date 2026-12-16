@@ -7,12 +7,9 @@ import type { Building } from "../../domain/building.ts";
 export class BuildingCatalogJsonAdapter implements BuildingCatalog {
     static readonly DEFAULT_PATH = new URL("../../../config/buildings.json", import.meta.url);
 
-    private readonly path: string | URL;
     private buildings: Promise<readonly Building[]> | undefined;
 
-    constructor(path: string | URL = BuildingCatalogJsonAdapter.DEFAULT_PATH) {
-        this.path = path;
-    }
+    constructor(private readonly path: string | URL = BuildingCatalogJsonAdapter.DEFAULT_PATH) {}
 
     async find(buildingId: string): Promise<Building> {
         this.buildings ??= this.readBuildings();

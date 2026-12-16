@@ -41,25 +41,13 @@ export class GenerateQuiz {
         NotEnoughQuestionsError,
     ];
 
-    private readonly buildings: BuildingCatalog;
-    private readonly houseRulesSource: HouseRulesSource;
-    private readonly generator: QuizGenerator;
-    private readonly judge: QuestionJudge;
-    private readonly quizzes: QuizRepository;
-
     constructor(
-        buildings: BuildingCatalog,
-        houseRulesSource: HouseRulesSource,
-        generator: QuizGenerator,
-        judge: QuestionJudge,
-        quizzes: QuizRepository,
-    ) {
-        this.buildings = buildings;
-        this.houseRulesSource = houseRulesSource;
-        this.generator = generator;
-        this.judge = judge;
-        this.quizzes = quizzes;
-    }
+        private readonly buildings: BuildingCatalog,
+        private readonly houseRulesSource: HouseRulesSource,
+        private readonly generator: QuizGenerator,
+        private readonly judge: QuestionJudge,
+        private readonly quizzes: QuizRepository,
+    ) {}
 
     async execute({ buildingId }: GenerateQuizInput): Promise<GenerateQuizOutput> {
         const building = await this.buildings.find(buildingId);
