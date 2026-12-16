@@ -4,9 +4,11 @@ import { HouseRulesSourceHttpAdapter } from "./adapters/house-rules/house-rules-
 import { QuestionJudgeAiSdkAdapter } from "./adapters/llm/question-judge-ai-sdk-adapter.ts";
 import { QuizGeneratorAiSdkAdapter } from "./adapters/llm/quiz-generator-ai-sdk-adapter.ts";
 import { AttemptRepositorySqliteAdapter } from "./adapters/persistence/attempt-repository-sqlite-adapter.ts";
+import { MostMissedReportSqliteAdapter } from "./adapters/persistence/most-missed-report-sqlite-adapter.ts";
 import { QuizRepositorySqliteAdapter } from "./adapters/persistence/quiz-repository-sqlite-adapter.ts";
 import { GenerateQuiz } from "./application/use-cases/generate-quiz.ts";
 import { GetAttempt } from "./application/use-cases/get-attempt.ts";
+import { GetMostMissedReport } from "./application/use-cases/get-most-missed-report.ts";
 import { StartAttempt } from "./application/use-cases/start-attempt.ts";
 import { StartRetake } from "./application/use-cases/start-retake.ts";
 import { SubmitAttempt } from "./application/use-cases/submit-attempt.ts";
@@ -14,8 +16,9 @@ import { SubmitAttempt } from "./application/use-cases/submit-attempt.ts";
 export const createUseCases = (databasePath = QuizRepositorySqliteAdapter.DEFAULT_PATH): UseCases => {
     const quizzes = new QuizRepositorySqliteAdapter(databasePath);
     const attempts = new AttemptRepositorySqliteAdapter(databasePath);
+    const buildings = new BuildingCatalogJsonAdapter();
     const generateQuiz = new GenerateQuiz(
-        new BuildingCatalogJsonAdapter(),
+        buildings,
         new HouseRulesSourceHttpAdapter(),
         new QuizGeneratorAiSdkAdapter(),
         new QuestionJudgeAiSdkAdapter(),
@@ -27,5 +30,10 @@ export const createUseCases = (databasePath = QuizRepositorySqliteAdapter.DEFAUL
         getAttempt: new GetAttempt(quizzes, attempts),
         submitAttempt: new SubmitAttempt(quizzes, attempts),
         startRetake: new StartRetake(quizzes, attempts),
+        getMostMissedReport: new GetMostMissedReport(
+            buildings,
+            quizzes,
+            new MostMissedReportSqliteAdapter(databasePath),
+        ),
     };
 };

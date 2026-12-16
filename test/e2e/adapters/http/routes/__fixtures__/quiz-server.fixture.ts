@@ -5,10 +5,12 @@ import { join } from "node:path";
 import { BuildingCatalogJsonAdapter } from "../../../../../../src/adapters/config/building-catalog-json-adapter.ts";
 import { buildApp } from "../../../../../../src/adapters/http/build-app.ts";
 import { AttemptRepositorySqliteAdapter } from "../../../../../../src/adapters/persistence/attempt-repository-sqlite-adapter.ts";
+import { MostMissedReportSqliteAdapter } from "../../../../../../src/adapters/persistence/most-missed-report-sqlite-adapter.ts";
 import { QuizRepositorySqliteAdapter } from "../../../../../../src/adapters/persistence/quiz-repository-sqlite-adapter.ts";
 import type { QuizGeneration } from "../../../../../../src/application/ports/quiz-generator.ts";
 import { GenerateQuiz } from "../../../../../../src/application/use-cases/generate-quiz.ts";
 import { GetAttempt } from "../../../../../../src/application/use-cases/get-attempt.ts";
+import { GetMostMissedReport } from "../../../../../../src/application/use-cases/get-most-missed-report.ts";
 import { StartAttempt } from "../../../../../../src/application/use-cases/start-attempt.ts";
 import { StartRetake } from "../../../../../../src/application/use-cases/start-retake.ts";
 import { SubmitAttempt } from "../../../../../../src/application/use-cases/submit-attempt.ts";
@@ -36,6 +38,7 @@ export const startQuizServer = async (
     const generator = new StubQuizGenerator(generations);
     const quizzes = new QuizRepositorySqliteAdapter(databasePath);
     const attempts = new AttemptRepositorySqliteAdapter(databasePath);
+    const report = new MostMissedReportSqliteAdapter(databasePath);
     const buildings = new BuildingCatalogJsonAdapter();
     const generateQuiz = new GenerateQuiz(
         buildings,
@@ -50,12 +53,14 @@ export const startQuizServer = async (
         getAttempt: new GetAttempt(quizzes, attempts),
         submitAttempt: new SubmitAttempt(quizzes, attempts),
         startRetake: new StartRetake(quizzes, attempts),
+        getMostMissedReport: new GetMostMissedReport(buildings, quizzes, report),
     });
     const url = await app.listen({ port: 0, host: "127.0.0.1" });
     const stop = async () => {
         await app.close();
         quizzes.close();
         attempts.close();
+        report.close();
         await rm(folder, { recursive: true, force: true });
     };
     return { url, generator, stop };
