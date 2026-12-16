@@ -5,6 +5,7 @@ import { QuizGeneratorAiSdkAdapter } from "../../../../src/adapters/llm/quiz-gen
 import { QuestionJudgingFailedError } from "../../../../src/application/errors/question-judging-failed-error.ts";
 import { HouseRules } from "../../../../src/domain/house-rules.ts";
 import { PINE_COURT_QUESTIONS } from "../../../__fixtures__/generated-quizzes.fixture.ts";
+import { SpanRecorder, tracedMetadata } from "../__fixtures__/span-recorder.fixture.ts";
 import { answeringModel, failingModel, hangingModel } from "./__stubs__/quiz-models.stub.ts";
 
 const HOUSE_RULES = new HouseRules({
@@ -12,6 +13,7 @@ const HOUSE_RULES = new HouseRules({
     sourceUrl: "http://localhost/house-rules-pine-court.md",
 });
 const GENERATOR = "mock-provider/generator";
+const recorder = new SpanRecorder();
 const WRONG_ANSWER = "Option B is also allowed: the rules say dogs up to 15 kg";
 
 const supportAll = () => ({
@@ -86,11 +88,12 @@ const DEFAULT_JUDGE_NAMES = QuestionJudgeAiSdkAdapter.DEFAULT_MODELS.map((model)
 );
 
 describe("QuestionJudgeAiSdkAdapter", () => {
-    afterEach(() => {
+    afterEach(async () => {
         vi.restoreAllMocks();
         vi.useRealTimers();
         vi.unstubAllEnvs();
         vi.unstubAllGlobals();
+        await recorder.stop();
     });
 
     it("supports every question the judge approves", async () => {
@@ -236,5 +239,18 @@ describe("QuestionJudgeAiSdkAdapter", () => {
         const [call] = model.doGenerateCalls;
         expect(call?.abortSignal).toBeInstanceOf(AbortSignal);
         expect(call?.maxOutputTokens).toBeUndefined();
+    });
+
+    it("traces the call as judge-questions with the house rules", async () => {
+        recorder.start();
+
+        await judgeWith([answeringModel("judge", supportAll())]);
+
+        expect(recorder.attributes).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({ "gen_ai.agent.name": QuestionJudgeAiSdkAdapter.FUNCTION_ID }),
+                expect.objectContaining(tracedMetadata(HOUSE_RULES, 0)),
+            ]),
+        );
     });
 });
