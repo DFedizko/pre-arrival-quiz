@@ -60,7 +60,7 @@ describe("AiSdkQuizGenerator", () => {
 
         const generation = await generator.generate(HOUSE_RULES);
 
-        expect(generation).toEqual({ modelName: "first", quiz: VALID_QUIZ });
+        expect(generation).toEqual({ modelName: "mock-provider/first", quiz: VALID_QUIZ });
     });
 
     it("moves to the next model when the first times out", async () => {
@@ -69,7 +69,7 @@ describe("AiSdkQuizGenerator", () => {
 
         const generation = await passTimeout(generator.generate(HOUSE_RULES));
 
-        expect(generation.modelName).toBe("second");
+        expect(generation.modelName).toBe("mock-provider/second");
     });
 
     it("moves to the next model when output breaks the schema", async () => {
@@ -78,7 +78,7 @@ describe("AiSdkQuizGenerator", () => {
 
         const generation = await generator.generate(HOUSE_RULES);
 
-        expect(generation).toEqual({ modelName: "second", quiz: VALID_QUIZ });
+        expect(generation).toEqual({ modelName: "mock-provider/second", quiz: VALID_QUIZ });
     });
 
     it("does not call later models once one succeeds", async () => {
@@ -87,7 +87,7 @@ describe("AiSdkQuizGenerator", () => {
 
         await generator.generate(HOUSE_RULES);
 
-        expect(later.model.doGenerateCalls).toHaveLength(0);
+        expect(later.doGenerateCalls).toHaveLength(0);
     });
 
     it("fails with one reason per model when every model fails", async () => {
@@ -103,9 +103,9 @@ describe("AiSdkQuizGenerator", () => {
 
         expect(error).toBeInstanceOf(QuizGenerationFailedError);
         expect((error as QuizGenerationFailedError).failures).toEqual([
-            "slow: The operation was aborted due to timeout",
-            "down: Rate limit reached",
-            expect.stringMatching(/^sloppy: No object generated/),
+            "mock-provider/slow: The operation was aborted due to timeout",
+            "mock-provider/down: Rate limit reached",
+            expect.stringMatching(/^mock-provider\/sloppy: No object generated/),
         ]);
     });
 
@@ -114,7 +114,7 @@ describe("AiSdkQuizGenerator", () => {
 
         const error = await captureFailure(new AiSdkQuizGenerator(models).generate(HOUSE_RULES));
 
-        expect((error as Error).message).toMatch(/down: Rate limit reached; sloppy: /);
+        expect((error as Error).message).toMatch(/mock-provider\/down: Rate limit reached; mock-provider\/sloppy: /);
     });
 
     it("passes an abort signal and the output-token limit", async () => {
@@ -122,17 +122,19 @@ describe("AiSdkQuizGenerator", () => {
 
         await new AiSdkQuizGenerator([model]).generate(HOUSE_RULES);
 
-        const [call] = model.model.doGenerateCalls;
+        const [call] = model.doGenerateCalls;
         expect(call?.abortSignal).toBeInstanceOf(AbortSignal);
         expect(call?.maxOutputTokens).toBe(AiSdkQuizGenerator.MAX_OUTPUT_TOKENS);
     });
 
-    it("forwards a model's provider options", async () => {
-        const model = { ...answeringModel("first", VALID_QUIZ), providerOptions: { groq: { reasoningEffort: "low" } } };
+    it("tries Groq gpt-oss, Groq Qwen, then OpenRouter GLM by default", () => {
+        const names = AiSdkQuizGenerator.DEFAULT_MODELS.map((model) => AiSdkQuizGenerator.nameOf(model));
 
-        await new AiSdkQuizGenerator([model]).generate(HOUSE_RULES);
-
-        expect(model.model.doGenerateCalls[0]?.providerOptions).toEqual({ groq: { reasoningEffort: "low" } });
+        expect(names).toEqual([
+            "groq.chat/openai/gpt-oss-120b",
+            "groq.chat/qwen/qwen3.8-27b",
+            "openrouter/z-ai/glm-5.3:free",
+        ]);
     });
 
     it("sends the house rules inside house_rules tags", async () => {
@@ -140,7 +142,7 @@ describe("AiSdkQuizGenerator", () => {
 
         await new AiSdkQuizGenerator([model]).generate(HOUSE_RULES);
 
-        expect(JSON.stringify(model.model.doGenerateCalls[0]?.prompt)).toContain(
+        expect(JSON.stringify(model.doGenerateCalls[0]?.prompt)).toContain(
             JSON.stringify(`<house_rules>\n${HOUSE_RULES.content}\n</house_rules>`).slice(1, -1),
         );
     });

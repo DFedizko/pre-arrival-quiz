@@ -1,5 +1,4 @@
 import { MockLanguageModelV4 } from "ai/test";
-import type { QuizModel } from "../../../../../src/adapters/llm/quiz-model.ts";
 
 type CallOptions = Parameters<MockLanguageModelV4["doGenerate"]>[0];
 type GenerateResult = Awaited<ReturnType<MockLanguageModelV4["doGenerate"]>>;
@@ -21,22 +20,15 @@ const waitForAbort = ({ abortSignal }: CallOptions) =>
         abortSignal?.addEventListener("abort", () => reject(abortSignal.reason));
     });
 
-export const answeringModel = (name: string, output: unknown): QuizModel & { model: MockLanguageModelV4 } => ({
-    name,
-    model: new MockLanguageModelV4({ modelId: name, doGenerate: textResult(JSON.stringify(output)) }),
-});
+export const answeringModel = (modelId: string, output: unknown) =>
+    new MockLanguageModelV4({ modelId, doGenerate: textResult(JSON.stringify(output)) });
 
-export const hangingModel = (name: string): QuizModel => ({
-    name,
-    model: new MockLanguageModelV4({ modelId: name, doGenerate: waitForAbort }),
-});
+export const hangingModel = (modelId: string) => new MockLanguageModelV4({ modelId, doGenerate: waitForAbort });
 
-export const failingModel = (name: string, error: Error): QuizModel => ({
-    name,
-    model: new MockLanguageModelV4({
-        modelId: name,
+export const failingModel = (modelId: string, error: Error) =>
+    new MockLanguageModelV4({
+        modelId,
         doGenerate: async () => {
             throw error;
         },
-    }),
-});
+    });
