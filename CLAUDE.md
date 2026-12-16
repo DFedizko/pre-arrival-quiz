@@ -84,10 +84,11 @@ Run `source ~/.nvm/nvm.sh && nvm use` first: the project pins Node 26 in `.nvmrc
 ## TypeScript and modules
 
 - TypeScript 7 (native compiler), ESM (`"type": "module"`, `nodenext`).
-- Node 26 runs `src/*.ts` directly; `tsc` emits `dist/`.
+- `tsc` emits `dist/` and Node 26 runs it; `npm run watch` recompiles with `tsc --watch` and restarts
+  `dist/index.js` with `node --watch`.
 - Relative imports only, written with the `.ts` extension (`import { x } from "./scoring.ts"`);
   `tsc` rewrites them to `.js`. No path aliases.
-- Only erasable syntax (`erasableSyntaxOnly`): no `enum`, no `namespace`, no parameter properties.
+- Only erasable syntax except parameter properties: no `enum`, no `namespace`.
   Use `as const` objects and union types instead of enums.
 - Type-only imports use `import type` (`verbatimModuleSyntax`).
 - TS 7 does not load `@types/*` automatically: add new global type packages to `types` in `tsconfig.json`.
@@ -105,6 +106,7 @@ Run `source ~/.nvm/nvm.sh && nvm use` first: the project pins Node 26 in `.nvmrc
   file. Order class members top-down (Clean Code's stepdown rule): constructor, public methods, then each
   private method right below the method that first calls it.
 - A static factory that builds a domain object is named `create`.
+- Declare constructor-assigned properties as parameter properties (an access modifier and `readonly` on the constructor parameter) instead of declaring a field and assigning it in the body. This applies to every class.
 - At most 300 lines per file, one responsibility per file.
 - Variables, functions, methods and constants have at most 30 characters. Class, component and file names may
   be longer.
