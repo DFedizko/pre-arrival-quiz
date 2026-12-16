@@ -1,23 +1,11 @@
-import { InMemorySpanExporter, SimpleSpanProcessor } from "@opentelemetry/sdk-trace-base";
+import { SimpleSpanProcessor, InMemorySpanExporter } from "@opentelemetry/sdk-trace-base";
 import { generateText } from "ai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LangfuseTracing } from "../../../../src/adapters/observability/langfuse-tracing.ts";
+import { SpanRecorder } from "../__fixtures__/span-recorder.fixture.ts";
 import { answeringModel } from "../llm/__stubs__/quiz-models.stub.ts";
 
-const LANGFUSE_KEYS = {
-    LANGFUSE_PUBLIC_KEY: "pk-lf-test",
-    LANGFUSE_SECRET_KEY: "sk-lf-test",
-    LANGFUSE_BASE_URL: "http://127.0.0.1:9",
-};
-const AI_SDK_INTEGRATIONS = "AI_SDK_TELEMETRY_INTEGRATIONS";
-
-const exporter = new InMemorySpanExporter();
-let tracing: LangfuseTracing | undefined;
-
-const startTracing = (environment: NodeJS.ProcessEnv) => {
-    tracing = LangfuseTracing.start(environment, new SimpleSpanProcessor(exporter));
-    return tracing;
-};
+const recorder = new SpanRecorder();
 
 const askModel = () =>
     generateText({
@@ -27,36 +15,31 @@ const askModel = () =>
     });
 
 describe("LangfuseTracing", () => {
-    afterEach(async () => {
-        await tracing?.shutdown();
-        Reflect.deleteProperty(globalThis, AI_SDK_INTEGRATIONS);
-        exporter.reset();
-    });
+    afterEach(() => recorder.stop());
 
     it("stays off without the Langfuse keys", async () => {
-        const started = startTracing({});
+        const tracing = recorder.start({});
 
         await askModel();
 
-        expect(started.isEnabled).toBe(false);
-        expect(exporter.getFinishedSpans()).toHaveLength(0);
+        expect(tracing.isEnabled).toBe(false);
+        expect(recorder.attributes).toHaveLength(0);
     });
 
     it("stays off when only one of the keys is set", () => {
-        const started = startTracing({ LANGFUSE_PUBLIC_KEY: LANGFUSE_KEYS.LANGFUSE_PUBLIC_KEY });
+        const tracing = recorder.start({ LANGFUSE_PUBLIC_KEY: SpanRecorder.LANGFUSE_KEYS.LANGFUSE_PUBLIC_KEY });
 
-        expect(started.isEnabled).toBe(false);
+        expect(tracing.isEnabled).toBe(false);
     });
 
     it("records every AI SDK call in one trace once the keys are set", async () => {
-        const started = startTracing(LANGFUSE_KEYS);
+        const tracing = recorder.start();
 
         await askModel();
 
-        const spans = exporter.getFinishedSpans();
-        expect(started.isEnabled).toBe(true);
-        expect(new Set(spans.map((span) => span.spanContext().traceId)).size).toBe(1);
-        expect(spans.map((span) => span.attributes)).toEqual(
+        expect(tracing.isEnabled).toBe(true);
+        expect(recorder.traceIds.size).toBe(1);
+        expect(recorder.attributes).toEqual(
             expect.arrayContaining([
                 expect.objectContaining({ "gen_ai.agent.name": "answer-question" }),
                 expect.objectContaining({
@@ -70,9 +53,9 @@ describe("LangfuseTracing", () => {
     });
 
     it("flushes its spans on shutdown", async () => {
-        const processor = new SimpleSpanProcessor(exporter);
+        const processor = new SimpleSpanProcessor(new InMemorySpanExporter());
         const flush = vi.spyOn(processor, "shutdown");
-        tracing = LangfuseTracing.start(LANGFUSE_KEYS, processor);
+        const tracing = LangfuseTracing.start(SpanRecorder.LANGFUSE_KEYS, processor);
 
         await tracing.shutdown();
 
@@ -80,8 +63,8 @@ describe("LangfuseTracing", () => {
     });
 
     it("shuts down without error when tracing is off", async () => {
-        const started = startTracing({});
+        const tracing = recorder.start({});
 
-        await expect(started.shutdown()).resolves.toBeUndefined();
+        await expect(tracing.shutdown()).resolves.toBeUndefined();
     });
 });
