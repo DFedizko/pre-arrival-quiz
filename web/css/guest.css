@@ -106,6 +106,7 @@ input[type="checkbox"] {
 }
 
 .question legend {
+    width: 100%;
     display: grid;
     gap: var(--space-2);
     margin-bottom: var(--space-4);
@@ -176,10 +177,43 @@ input[type="checkbox"] {
     margin-bottom: var(--space-4);
     background: var(--plaster);
     border-top: 3px solid var(--lobby);
+    box-shadow: calc(-1 * var(--space-5)) 0 0 var(--plaster);
+    z-index: 1;
+}
+
+.send-bar {
+    flex-wrap: wrap;
 }
 
 .send-bar p {
     font-weight: 600;
+}
+
+.send-bar__alert {
+    flex-basis: 100%;
+}
+
+.question {
+    scroll-margin-top: var(--space-4);
+}
+
+.question {
+    position: relative;
+}
+
+.question--unanswered::before {
+    content: "";
+    position: absolute;
+    left: calc(-1 * var(--space-4));
+    top: var(--space-6);
+    bottom: var(--space-6);
+    width: 4px;
+    background: var(--wine);
+}
+
+.question--unanswered .question__count::after {
+    content: ", still open";
+    color: var(--wine);
 }
 
 .meter {
@@ -270,4 +304,8 @@ input[type="checkbox"] {
     .guest__lead {
         font-size: var(--step-0);
     }
+}
+
+html:has(.guest) {
+    scroll-padding-bottom: 7rem;
 }

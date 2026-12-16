@@ -18,7 +18,7 @@
         <a class="skip-link" href="#main">Skip to the quiz</a>
         <header class="lobby-bar">
             <div class="lobby-bar__inner guest__column">
-                <span class="lobby-bar__name" id="building-name">House rules, before you arrive</span>
+                <span class="lobby-bar__name" id="building-name">House rules</span>
             </div>
         </header>
         <main id="main" class="guest__column">
@@ -58,10 +58,10 @@
                 <form id="quiz-form" novalidate>
                     <ol id="question-list" class="question-list"></ol>
                     <div class="send-bar">
+                        <p id="quiz-alert" class="alert send-bar__alert" role="alert" hidden></p>
                         <p id="answered-count" aria-live="polite"></p>
                         <button class="button" type="submit" id="send-button">Send my answers</button>
                     </div>
-                    <p id="quiz-alert" class="alert" role="alert" hidden></p>
                 </form>
             </section>
 

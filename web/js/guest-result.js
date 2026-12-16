@@ -79,12 +79,13 @@ const renderReference = (attemptId, onRestart) =>
 
 export const renderResult = (container, attempt, { onRetake, onRestart }) => {
     const { result } = attempt;
-    container.replaceChildren(
+    const parts = [
         el("h1", { id: "result-title", tabindex: "-1" }, `You got ${formatPercent(result.combinedPercentage)} right`),
         renderMeter(result.combinedPercentage),
         el("p", { class: "guest__lead", text: describeOutcome(result) }),
         el("p", { class: "hint", text: describeTry(result) }),
         renderMissedSection(result, onRetake),
         renderReference(attempt.attemptId, onRestart),
-    );
+    ];
+    container.replaceChildren(...parts.filter(Boolean));
 };

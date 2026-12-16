@@ -1,12 +1,12 @@
 import * as api from "./api.js";
 import { byId, el, show, showAlert, withBusy } from "./dom.js";
-import { collectAnswers, countAnswered, findUnanswered, renderQuestions } from "./guest-quiz.js";
+import { collectAnswers, countAnswered, markUnanswered, renderQuestions } from "./guest-quiz.js";
 import { renderResult } from "./guest-result.js";
 import { describeError } from "./messages.js";
 
 const ATTEMPT_PARAM = "attempt";
 const STORAGE_KEY = "pre-arrival-quiz.attempt";
-const DEFAULT_TITLE = "House rules, before you arrive";
+const DEFAULT_TITLE = "House rules";
 const ATTEMPT_NOT_FOUND = "We couldn't find that quiz any more. Start again with your booking reference.";
 
 const views = { start: byId("start-view"), quiz: byId("quiz-view"), result: byId("result-view") };
@@ -38,8 +38,18 @@ const focusHeading = (id) => byId(id)?.focus();
 
 const updateAnsweredCount = () => {
     const questions = state.attempt.questions;
-    const answered = countAnswered(collectAnswers(byId("quiz-form"), questions));
-    byId("answered-count").textContent = `${answered} of ${questions.length} answered`;
+    const answers = collectAnswers(byId("quiz-form"), questions);
+    byId("answered-count").textContent = `${countAnswered(answers)} of ${questions.length} answered`;
+    if (countAnswered(answers) === questions.length) showAlert(byId("quiz-alert"), null);
+};
+
+const clearMarkOn = (event) => {
+    event.target.closest(".question")?.classList.remove("question--unanswered");
+};
+
+const pointTo = (question) => {
+    question.scrollIntoView({ block: "start" });
+    question.querySelector("input").focus({ preventScroll: true });
 };
 
 const describeQuiz = (attempt) =>
@@ -77,16 +87,26 @@ const restart = () => {
     state.attempt = null;
     rememberAttempt(null);
     setBuildingName(null);
+    byId("start-form").reset();
     showView("start");
     focusHeading("start-title");
 };
 
+const CONFLICT = 409;
+
+const explainRetakeError = (button, error) => {
+    const message = el("p", { class: "alert alert--calm", role: "alert", text: describeError(error) });
+    if (error.status === CONFLICT) button.replaceWith(message);
+    else showAlert(byId("result-alert"), message.textContent);
+};
+
 const retake = async (event) => {
-    await withBusy(event.currentTarget, async () => {
+    const button = event.currentTarget;
+    await withBusy(button, async () => {
         try {
             openQuiz(await api.startRetake(state.attempt.attemptId));
         } catch (error) {
-            showAlert(byId("result-alert"), describeError(error));
+            explainRetakeError(button, error);
         }
     });
 };
@@ -115,10 +135,16 @@ const sendAnswers = async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
     const answers = collectAnswers(form, state.attempt.questions);
-    const unanswered = findUnanswered(form, answers);
+    const unanswered = markUnanswered(form, answers);
     if (unanswered) {
-        showAlert(byId("quiz-alert"), "Answer every question before sending. The first one left is now selected.");
-        unanswered.focus();
+        const left = answers.length - countAnswered(answers);
+        showAlert(
+            byId("quiz-alert"),
+            left === 1
+                ? "1 question is still open. It's marked above."
+                : `${left} questions are still open. They're marked above.`,
+        );
+        pointTo(unanswered);
         return;
     }
     await withBusy(byId("send-button"), async () => {
@@ -161,5 +187,6 @@ const resume = async () => {
 byId("start-form").addEventListener("submit", startQuiz);
 byId("quiz-form").addEventListener("submit", sendAnswers);
 byId("quiz-form").addEventListener("change", updateAnsweredCount);
+byId("quiz-form").addEventListener("change", clearMarkOn);
 await loadBuildings();
 await resume();

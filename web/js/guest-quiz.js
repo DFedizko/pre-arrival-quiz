@@ -42,7 +42,15 @@ export const collectAnswers = (form, questions) =>
 
 export const countAnswered = (answers) => answers.filter(({ optionIds }) => optionIds.length > 0).length;
 
-export const findUnanswered = (form, answers) => {
+const questionOf = (form, questionId) =>
+    form.querySelector(`input[name="${CSS.escape(questionId)}"]`).closest(".question");
+
+const markQuestion = (form, { questionId, optionIds }) => {
+    questionOf(form, questionId).classList.toggle("question--unanswered", optionIds.length === 0);
+};
+
+export const markUnanswered = (form, answers) => {
+    answers.forEach((answer) => markQuestion(form, answer));
     const missing = answers.find(({ optionIds }) => optionIds.length === 0);
-    return missing ? form.querySelector(`input[name="${CSS.escape(missing.questionId)}"]`) : null;
+    return missing ? questionOf(form, missing.questionId) : null;
 };

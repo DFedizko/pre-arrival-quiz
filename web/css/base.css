@@ -190,6 +190,7 @@ select {
 }
 
 .notice {
+    margin: 0;
     position: relative;
     background: var(--lobby);
     color: #f3f5f1;
