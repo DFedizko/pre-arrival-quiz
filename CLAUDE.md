@@ -59,6 +59,11 @@ Run `source ~/.nvm/nvm.sh && nvm use` first: the project pins Node 26 in `.nvmrc
 
 - `npm run typecheck`: type-check without emitting.
 - `npm run build`: compile `src/` to `dist/`.
+- `npm start`: run the compiled `dist/index.js`, loading `.env` if it exists.
+- `npm run watch`: run `src/index.ts` and restart on change, loading `.env` if it exists.
+- `npm run lint`: Oxlint (type-aware); enforces the code rules below. `npm run lint:fix` applies safe fixes.
+- `npm run format`: format with Prettier; `npm run format:check` only checks.
+- `npm run check`: typecheck, lint and format check in one go; run it before every commit.
 
 ## TypeScript and modules
 
