@@ -31,6 +31,12 @@ describe("BuildingCatalogJsonAdapter", () => {
         expect(building).toEqual({ id, name, houseRulesUrl });
     });
 
+    it("lists every building of the real config/buildings.json in file order", async () => {
+        const buildings = await new BuildingCatalogJsonAdapter().list();
+
+        expect(buildings.map(({ id }) => id)).toEqual(["harbor-lofts", "pine-court"]);
+    });
+
     it("throws BuildingNotFoundError for an unknown building", async () => {
         const find = new BuildingCatalogJsonAdapter().find("nowhere-towers");
 

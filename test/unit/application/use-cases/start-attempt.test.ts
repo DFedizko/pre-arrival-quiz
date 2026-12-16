@@ -36,7 +36,23 @@ describe("StartAttempt", () => {
             id: "q1",
             text: firstQuestion?.text,
             options: firstQuestion?.options,
+            multipleAnswer: false,
         });
+    });
+
+    it("says which questions take more than one answer, without saying which ones", async () => {
+        const { useCase } = arrange();
+
+        const output = await useCase.execute(START);
+
+        expect(output.questions.map(({ multipleAnswer }) => multipleAnswer)).toEqual([
+            false,
+            false,
+            true,
+            false,
+            false,
+            true,
+        ]);
     });
 
     it("returns the guest's existing attempt 1 instead of starting a second one", async () => {

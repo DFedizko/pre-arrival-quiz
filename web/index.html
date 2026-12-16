@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Before you arrive</title>
+        <link rel="preload" href="/fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="/css/base.css" />
+        <link rel="stylesheet" href="/css/guest.css" />
+        <link rel="stylesheet" href="/css/guest-quiz.css" />
+        <link rel="stylesheet" href="/css/guest-result.css" />
+        <script type="module" src="/js/guest.js"></script>
+    </head>
+    <body class="guest">
+        <a class="skip-link" href="#main">Skip to the quiz</a>
+        <header class="lobby-bar">
+            <div class="lobby-bar__inner guest__column">
+                <span class="lobby-bar__name" id="building-name">House rules</span>
+            </div>
+        </header>
+        <main id="main" class="guest__column">
+            <section id="start-view" aria-labelledby="start-title">
+                <h1 id="start-title">Before you arrive</h1>
+                <p class="guest__lead">
+                    A few questions on how the building works: parking, quiet hours, check-in, deposits. Nothing here
+                    can stop your stay. Your answers show the front desk which rules to explain when you arrive.
+                </p>
+                <form id="start-form" class="guest__form" novalidate>
+                    <fieldset class="building-choice">
+                        <legend>Where are you staying?</legend>
+                        <div id="building-options" class="building-choice__options">
+                            <p class="hint">Loading buildings…</p>
+                        </div>
+                    </fieldset>
+                    <div class="field">
+                        <label for="guest-reference">Booking reference</label>
+                        <input
+                            id="guest-reference"
+                            name="guestReference"
+                            type="text"
+                            autocomplete="off"
+                            aria-describedby="guest-reference-hint"
+                            required
+                        />
+                        <p class="hint" id="guest-reference-hint">It's on your booking confirmation.</p>
+                    </div>
+                    <p id="start-alert" class="alert" role="alert" hidden></p>
+                    <button class="button" type="submit" id="start-button">Start the quiz</button>
+                </form>
+            </section>
+
+            <section id="quiz-view" aria-labelledby="quiz-title" hidden>
+                <h1 id="quiz-title" tabindex="-1">House rules quiz</h1>
+                <p class="guest__lead" id="quiz-lead"></p>
+                <form id="quiz-form" novalidate>
+                    <ol id="question-list" class="question-list"></ol>
+                    <div class="send-bar">
+                        <p id="quiz-alert" class="alert send-bar__alert" role="alert" hidden></p>
+                        <p id="answered-count" aria-live="polite"></p>
+                        <button class="button" type="submit" id="send-button">Send my answers</button>
+                    </div>
+                </form>
+            </section>
+
+            <section id="result-view" aria-labelledby="result-title" hidden>
+                <div id="result-content"></div>
+                <p id="result-alert" class="alert alert--calm" role="alert" hidden></p>
+            </section>
+        </main>
+    </body>
+</html>

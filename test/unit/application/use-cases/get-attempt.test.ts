@@ -31,6 +31,18 @@ describe("GetAttempt", () => {
         expect(reloaded).toEqual({ ...started, result: undefined });
     });
 
+    it("says which questions take more than one answer", async () => {
+        const { useCase, start } = arrange();
+        const started = await start.execute({ buildingId: BUILDING.id, guestReference: GUEST });
+
+        const reloaded = await useCase.execute({ attemptId: started.attemptId });
+
+        expect(reloaded.questions.filter(({ multipleAnswer }) => multipleAnswer).map(({ id }) => id)).toEqual([
+            "q3",
+            "q6",
+        ]);
+    });
+
     it("returns the stored result after submit", async () => {
         const { useCase, start, submit } = arrange();
         const started = await start.execute({ buildingId: BUILDING.id, guestReference: GUEST });

@@ -1,0 +1,43 @@
+.desk {
+    font-size: 1rem;
+}
+
+.desk__frame {
+    max-width: 84rem;
+    margin: 0 auto;
+    padding-inline: var(--space-5);
+}
+
+.desk main {
+    padding-block: var(--space-6) var(--space-8);
+}
+
+.desk h1 {
+    font-size: var(--step-3);
+}
+
+.desk h2 {
+    font-size: var(--step-1);
+}
+
+.desk__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: var(--space-7);
+    align-items: start;
+}
+
+.empty {
+    border: 2px dashed var(--rule);
+    border-radius: var(--radius);
+    padding: var(--space-6);
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+}
+
+@media (max-width: 64rem) {
+    .desk__layout {
+        grid-template-columns: 1fr;
+    }
+}

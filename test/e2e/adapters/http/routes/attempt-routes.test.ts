@@ -10,7 +10,7 @@ import {
 } from "./__fixtures__/attempt-requests.fixture.ts";
 import { type QuizServer, startQuizServer } from "./__fixtures__/quiz-server.fixture.ts";
 
-const QUESTION_FIELDS = ["id", "options", "text"];
+const QUESTION_FIELDS = ["id", "multipleAnswer", "options", "text"];
 const MISSED_TWO = answerWith({ q2: ["B"], q5: ["A"] });
 
 let server: QuizServer | undefined;

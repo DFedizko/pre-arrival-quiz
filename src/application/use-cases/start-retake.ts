@@ -33,7 +33,12 @@ export class StartRetake {
             attemptNumber: retake.number,
             questions: quiz.questions
                 .filter(({ id }) => retake.questionIds.includes(id))
-                .map(({ id, text, options }) => ({ id, text, options })),
+                .map(({ id, text, options, isMultipleAnswer }) => ({
+                    id,
+                    text,
+                    options,
+                    multipleAnswer: isMultipleAnswer,
+                })),
         };
     }
 }
