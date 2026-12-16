@@ -15,7 +15,11 @@ export class LangfuseTracing {
         const provider = new NodeTracerProvider({
             spanProcessors: [
                 spanProcessor ??
-                    new LangfuseSpanProcessor({ publicKey, secretKey, baseUrl: environment.LANGFUSE_BASE_URL }),
+                    new LangfuseSpanProcessor({
+                        publicKey,
+                        secretKey,
+                        baseUrl: environment.LANGFUSE_BASE_URL || undefined,
+                    }),
             ],
         });
         registerTelemetry(
