@@ -25,6 +25,7 @@ describe("pages", () => {
     it.each([
         ["/js/api.js", "javascript"],
         ["/css/base.css", "text/css"],
+        ["/fonts/overpass-latin.woff2", "font/woff2"],
     ])("serves the static file %s", async (path, contentType) => {
         server = await startQuizServer();
 
@@ -32,6 +33,14 @@ describe("pages", () => {
 
         expect(response.status).toBe(200);
         expect(response.headers.get("content-type")).toContain(contentType);
+    });
+
+    it.each(["/", "/desk", "/admin"])("links %s to nothing outside the server", async (path) => {
+        server = await startQuizServer();
+
+        const html = await (await fetch(`${server.url}${path}`)).text();
+
+        expect(html).not.toMatch(/(src|href)="(https?:)?\/\//);
     });
 
     it("answers 404 for an unknown path", async () => {
