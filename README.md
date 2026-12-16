@@ -40,6 +40,12 @@ npm run build
 npm start                   # http://localhost:3000, data in data/quiz.db
 ```
 
+Optional, to trace every LLM call in Langfuse (tracing stays off when the keys are missing):
+
+- `LANGFUSE_PUBLIC_KEY`: the project's public key (`pk-lf-...`), from Langfuse > Settings > API Keys
+- `LANGFUSE_SECRET_KEY`: the project's secret key (`sk-lf-...`)
+- `LANGFUSE_BASE_URL`: the Langfuse region or self-hosted URL (default `https://cloud.langfuse.com`)
+
 Other commands: `npm run check` (typecheck, lint, format, all tests), `npm test`, `npm run watch`.
 Tests never call a real LLM. Buildings and their house-rules URLs are in [`config/buildings.json`](config/buildings.json):
 adding a building is one line, no code change. Both sample buildings are served from a public Gist
@@ -141,7 +147,6 @@ This is a proof of concept. Not built, or built in the simplest way that works:
   means deleting `data/quiz.db`; production would use Postgres with versioned migrations behind the same ports.
 - **Prompt injection**: house rules are wrapped in tags and the prompt treats them as data, but a malicious page could
   still steer the model. The quote check and the judge limit what reaches guests; tags inside the page are not escaped.
-- **No observability**: no Langfuse or tracing of LLM calls; failures are only logged.
 - **One generation strategy** (whole page, ordered by risk); no per-section or past-mistakes strategy.
 - **No load testing**; one process, one SQLite writer.
 - **The judge and the risk tags are model judgements**: proven on a few live runs, not measured with an eval set.

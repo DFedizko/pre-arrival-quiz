@@ -23,3 +23,5 @@ Architecture decisions are recorded as ADRs in the [MADR 4.0](https://adr.github
 - [0010 Fastify with Zod, routes as inbound adapters](0010-fastify-with-zod-routes-as-adapters.md): Fastify 5
   with `fastify-type-provider-zod`; thin routes in `src/adapters/http/routes/` validate with the application's
   Zod schemas and call the use cases' `execute`.
+- [0011 Trace LLM calls in Langfuse through OpenTelemetry](0011-trace-llm-calls-in-langfuse-through-opentelemetry.md):
+  AI SDK telemetry with the Langfuse integration and span processor; off without keys.
