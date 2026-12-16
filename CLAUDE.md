@@ -34,7 +34,7 @@ Use these names in code, routes and tables. Do not invent synonyms.
 - A quiz has between 5 and 8 questions; every question has exactly 4 options.
 - Single-answer question: 4 points if correct, 0 if wrong.
 - Multiple-answer question: between 0 and 4 points, proportional to the correctly selected options.
-  Formula: 4 * max(0, correct picks - wrong picks) / correct options (see ADR 0009).
+  Formula: 4 * max(0, correct picks - wrong picks) / correct options (see `docs/business-decisions.md`).
 - Weights form a geometric sequence starting at 1.0 and growing 10% per question: 1.0, 1.1, 1.21, ...
 - Final score = sum(weight_i * score_i) / sum(weight_i).
 - Scoring is pure, deterministic and covered by unit tests.
@@ -42,6 +42,7 @@ Use these names in code, routes and tables. Do not invent synonyms.
   `fixtures/house-rules/`; both must always work.
 - Quizzes are generated once per building and versioned, never per guest (see ADR 0008).
 - All content is synthetic. Never add real guest data.
+- Business decisions are recorded in `docs/business-decisions.md`; architecture decisions stay in `docs/adr/`.
 
 ## LLM rules
 
