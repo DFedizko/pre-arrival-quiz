@@ -69,6 +69,10 @@ p {
     outline-offset: 2px;
 }
 
+h1[tabindex="-1"]:focus {
+    outline: none;
+}
+
 .skip-link {
     position: absolute;
     left: var(--space-4);

@@ -11,7 +11,9 @@ const setAttribute = (element, [name, value]) => {
 export const el = (tag, attributes = {}, children = []) => {
     const element = document.createElement(tag);
     Object.entries(attributes).forEach((entry) => setAttribute(element, entry));
-    element.append(...[children].flat().filter((child) => child !== null && child !== undefined && child !== false));
+    element.append(
+        ...[children].flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false),
+    );
     return element;
 };
 

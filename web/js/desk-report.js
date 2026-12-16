@@ -73,7 +73,8 @@ export const describeReport = (report) => {
     const guests = guestsIn(report.questions);
     const flagged = flaggedIn(report.questions);
     const flagText = flagged === 0 ? "" : ` ${flagged} rule${flagged === 1 ? "" : "s"} to reword.`;
-    return `Quiz version ${report.quizVersion}, from ${guests} guest${guests === 1 ? "'s" : "s'"} first try.${flagText}`;
+    const guestText = guests === 1 ? "1 guest" : `${guests} guests`;
+    return `Quiz version ${report.quizVersion}, from the first try of ${guestText}.${flagText}`;
 };
 
 export const renderReport = (container, report) => {
