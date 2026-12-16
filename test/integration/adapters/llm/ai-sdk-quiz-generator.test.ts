@@ -1,5 +1,5 @@
 import { APICallError } from "ai";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AiSdkQuizGenerator } from "../../../../src/adapters/llm/ai-sdk-quiz-generator.ts";
 import { QuizGenerationFailedError } from "../../../../src/application/errors/quiz-generation-failed-error.ts";
 import { HouseRules } from "../../../../src/domain/house-rules.ts";
@@ -12,7 +12,6 @@ const HOUSE_RULES = new HouseRules({
 });
 const VALID_QUIZ = { questions: PINE_COURT_QUESTIONS };
 const SCHEMA_INVALID_QUIZ = { questions: PINE_COURT_QUESTIONS.slice(0, 2) };
-const TEST_TIMEOUT_MS = 20;
 
 const providerError = () =>
     new APICallError({
@@ -22,16 +21,40 @@ const providerError = () =>
         statusCode: 429,
     });
 
-const captureFailure = async (generator: AiSdkQuizGenerator) => {
+const captureFailure = async (generation: Promise<unknown>) => {
     try {
-        await generator.generate(HOUSE_RULES);
+        await generation;
     } catch (error) {
         return error;
     }
     throw new Error("Expected the generation to fail");
 };
 
+const abortAfter = (ms: number) => {
+    const controller = new AbortController();
+    setTimeout(
+        () => controller.abort(new DOMException("The operation was aborted due to timeout", "TimeoutError")),
+        ms,
+    );
+    return controller.signal;
+};
+
+const useFakeClock = () => {
+    vi.useFakeTimers();
+    vi.spyOn(AbortSignal, "timeout").mockImplementation(abortAfter);
+};
+
+const passTimeout = async <T>(generation: Promise<T>) => {
+    await vi.advanceTimersByTimeAsync(AiSdkQuizGenerator.TIMEOUT_MS);
+    return generation;
+};
+
 describe("AiSdkQuizGenerator", () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.useRealTimers();
+    });
+
     it("returns the first model's schema-valid quiz", async () => {
         const generator = new AiSdkQuizGenerator([answeringModel("first", VALID_QUIZ)]);
 
@@ -41,10 +64,10 @@ describe("AiSdkQuizGenerator", () => {
     });
 
     it("moves to the next model when the first times out", async () => {
-        const models = [hangingModel("slow"), answeringModel("second", VALID_QUIZ)];
-        const generator = new AiSdkQuizGenerator(models, TEST_TIMEOUT_MS);
+        useFakeClock();
+        const generator = new AiSdkQuizGenerator([hangingModel("slow"), answeringModel("second", VALID_QUIZ)]);
 
-        const generation = await generator.generate(HOUSE_RULES);
+        const generation = await passTimeout(generator.generate(HOUSE_RULES));
 
         expect(generation.modelName).toBe("second");
     });
@@ -68,30 +91,30 @@ describe("AiSdkQuizGenerator", () => {
     });
 
     it("fails with one reason per model when every model fails", async () => {
+        useFakeClock();
         const models = [
             hangingModel("slow"),
             failingModel("down", providerError()),
             answeringModel("sloppy", SCHEMA_INVALID_QUIZ),
         ];
-        const generator = new AiSdkQuizGenerator(models, TEST_TIMEOUT_MS);
+        const generation = new AiSdkQuizGenerator(models).generate(HOUSE_RULES);
 
-        const error = await captureFailure(generator);
+        const error = await passTimeout(captureFailure(generation));
 
         expect(error).toBeInstanceOf(QuizGenerationFailedError);
         expect((error as QuizGenerationFailedError).failures).toEqual([
-            { modelName: "slow", kind: "timeout", detail: expect.any(String) },
-            { modelName: "down", kind: "provider error", detail: "Rate limit reached" },
-            { modelName: "sloppy", kind: "schema-invalid", detail: expect.any(String) },
+            "slow: The operation was aborted due to timeout",
+            "down: Rate limit reached",
+            expect.stringMatching(/^sloppy: No object generated/),
         ]);
     });
 
     it("names every failed model in the error message", async () => {
         const models = [failingModel("down", providerError()), answeringModel("sloppy", SCHEMA_INVALID_QUIZ)];
-        const generator = new AiSdkQuizGenerator(models);
 
-        const error = await captureFailure(generator);
+        const error = await captureFailure(new AiSdkQuizGenerator(models).generate(HOUSE_RULES));
 
-        expect((error as Error).message).toMatch(/down: provider error.*sloppy: schema-invalid/s);
+        expect((error as Error).message).toMatch(/down: Rate limit reached; sloppy: /);
     });
 
     it("passes an abort signal and the output-token limit", async () => {
