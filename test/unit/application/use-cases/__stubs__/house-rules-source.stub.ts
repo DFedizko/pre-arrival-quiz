@@ -2,12 +2,9 @@ import type { HouseRulesSource } from "../../../../../src/application/ports/hous
 import type { HouseRules } from "../../../../../src/domain/house-rules.ts";
 
 export class StubHouseRulesSource implements HouseRulesSource {
-    answer: HouseRules | Error;
     readonly fetchedUrls: string[] = [];
 
-    constructor(answer: HouseRules | Error) {
-        this.answer = answer;
-    }
+    constructor(private readonly answer: HouseRules | Error) {}
 
     async fetch(url: string): Promise<HouseRules> {
         this.fetchedUrls.push(url);

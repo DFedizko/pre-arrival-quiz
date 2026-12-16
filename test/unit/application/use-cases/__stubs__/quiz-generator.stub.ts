@@ -2,12 +2,9 @@ import type { QuizGeneration, QuizGenerator } from "../../../../../src/applicati
 import type { HouseRules } from "../../../../../src/domain/house-rules.ts";
 
 export class StubQuizGenerator implements QuizGenerator {
-    private readonly answers: readonly (QuizGeneration | Error)[];
     calls = 0;
 
-    constructor(answers: readonly (QuizGeneration | Error)[]) {
-        this.answers = answers;
-    }
+    constructor(private readonly answers: readonly (QuizGeneration | Error)[]) {}
 
     async generate(_houseRules: HouseRules): Promise<QuizGeneration> {
         const answer = this.answers[this.calls];

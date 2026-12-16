@@ -8,12 +8,9 @@ export class StubQuestionJudge implements QuestionJudge {
     static readonly MODEL_NAME = "stub/judge";
     static readonly REJECTION_REASON = "Not supported by the house rules";
 
-    private readonly answer: readonly number[] | Error;
     readonly received: QuestionsToJudge[] = [];
 
-    constructor(rejectedIndexes: readonly number[] | Error = []) {
-        this.answer = rejectedIndexes;
-    }
+    constructor(private readonly answer: readonly number[] | Error = []) {}
 
     async judge(questions: QuestionsToJudge): Promise<QuestionJudgement> {
         this.received.push(questions);

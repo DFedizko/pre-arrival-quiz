@@ -14,11 +14,7 @@ export class QuestionJudgeAiSdkAdapter implements QuestionJudge {
     static readonly SKIPPED_GENERATOR = "generated the quiz";
     static readonly DEFAULT_MODELS: readonly LanguageModel[] = [QWEN_3_8_27B_NO_THINKING, GPT_OSS_120B, GLM_5_3_FREE];
 
-    private readonly models: readonly LanguageModel[];
-
-    constructor(models: readonly LanguageModel[] = QuestionJudgeAiSdkAdapter.DEFAULT_MODELS) {
-        this.models = models;
-    }
+    constructor(private readonly models: readonly LanguageModel[] = QuestionJudgeAiSdkAdapter.DEFAULT_MODELS) {}
 
     judge(questions: QuestionsToJudge): Promise<QuestionJudgement> {
         return this.tryModel(0, questions, []);

@@ -7,11 +7,7 @@ export class HouseRulesSourceHttpAdapter implements HouseRulesSource {
     static readonly TIMEOUT_MS = 5_000;
     static readonly MAX_CONTENT_LENGTH = 262_144;
 
-    private readonly timeoutMs: number;
-
-    constructor(timeoutMs = HouseRulesSourceHttpAdapter.TIMEOUT_MS) {
-        this.timeoutMs = timeoutMs;
-    }
+    constructor(private readonly timeoutMs = HouseRulesSourceHttpAdapter.TIMEOUT_MS) {}
 
     async fetch(url: string): Promise<HouseRules> {
         const content = await this.download(url);
