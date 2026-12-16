@@ -9,3 +9,10 @@ export const GPT_OSS_120B = wrapLanguageModel({
 });
 
 export const QWEN_3_8_27B = groq("qwen/qwen3.8-27b");
+
+export const QWEN_3_8_27B_NO_THINKING = wrapLanguageModel({
+    model: QWEN_3_8_27B,
+    middleware: defaultSettingsMiddleware({
+        settings: { providerOptions: { groq: { reasoningEffort: "none" } } },
+    }),
+});

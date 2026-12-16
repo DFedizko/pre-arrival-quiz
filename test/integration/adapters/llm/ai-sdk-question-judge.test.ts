@@ -63,6 +63,7 @@ const useFakeClock = () => {
 };
 
 const ALL_INDEXES = [0, 1, 2, 3, 4, 5];
+const GROQ_FREE_OUTPUT_PER_MINUTE = 1_000;
 
 describe("AiSdkQuestionJudge", () => {
     afterEach(() => {
@@ -154,6 +155,10 @@ describe("AiSdkQuestionJudge", () => {
         const names = AiSdkQuestionJudge.DEFAULT_MODELS.map((model) => AiSdkQuizGenerator.nameOf(model));
 
         expect(names).toEqual(["groq.chat/qwen/qwen3.8-27b", "groq.chat/openai/gpt-oss-120b"]);
+    });
+
+    it("asks for fewer output tokens than Groq's free tier allows per minute", () => {
+        expect(AiSdkQuestionJudge.MAX_OUTPUT_TOKENS).toBeLessThan(GROQ_FREE_OUTPUT_PER_MINUTE);
     });
 
     it("sends the house rules inside house_rules tags", async () => {
