@@ -4,12 +4,11 @@
         "module": "nodenext",
         "moduleResolution": "nodenext",
         "strict": true,
-        "rootDir": "src",
-        "outDir": "dist",
+        "noEmit": true,
         "types": ["node"],
         "rewriteRelativeImportExtensions": true,
         "erasableSyntaxOnly": true,
         "verbatimModuleSyntax": true
     },
-    "include": ["src"]
+    "include": ["src", "test", "vitest.config.ts"]
 }

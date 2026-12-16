@@ -12,7 +12,7 @@
         "node": true,
         "es2024": true
     },
-    "ignorePatterns": ["dist/**", "node_modules/**", "fixtures/**"],
+    "ignorePatterns": ["dist/**", "node_modules/**", "fixtures/**", "coverage/**"],
     "rules": {
         "max-lines": [
             "error",
@@ -47,6 +47,12 @@
             "files": ["**/*.ts"],
             "rules": {
                 "quiz/no-comments": "error"
+            }
+        },
+        {
+            "files": ["test/**/*.ts"],
+            "rules": {
+                "no-magic-numbers": "off"
             }
         }
     ]
