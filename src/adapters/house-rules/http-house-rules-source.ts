@@ -1,5 +1,5 @@
 import type { HouseRulesSource } from "../../application/ports/house-rules-source.ts";
-import { HouseRulesUnavailableError } from "../../application/ports/house-rules-unavailable-error.ts";
+import { HouseRulesUnavailableError } from "../../application/errors/house-rules-unavailable-error.ts";
 import { DomainError } from "../../domain/domain-error.ts";
 import { HouseRules } from "../../domain/house-rules.ts";
 

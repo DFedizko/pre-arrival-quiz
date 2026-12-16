@@ -1,5 +1,5 @@
 import type { HouseRulesSource } from "../../src/application/ports/house-rules-source.ts";
-import { HouseRulesUnavailableError } from "../../src/application/ports/house-rules-unavailable-error.ts";
+import { HouseRulesUnavailableError } from "../../src/application/errors/house-rules-unavailable-error.ts";
 import { HouseRules } from "../../src/domain/house-rules.ts";
 import { FIXTURE_FILES, readFixture } from "./house-rules-fixtures.ts";
 

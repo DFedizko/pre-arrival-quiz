@@ -2,7 +2,7 @@ import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { HttpHouseRulesSource } from "../../../../src/adapters/house-rules/http-house-rules-source.ts";
-import { HouseRulesUnavailableError } from "../../../../src/application/ports/house-rules-unavailable-error.ts";
+import { HouseRulesUnavailableError } from "../../../../src/application/errors/house-rules-unavailable-error.ts";
 import { FIXTURE_FILES, hashFixture, readFixture } from "../../../support/house-rules-fixtures.ts";
 
 const TEST_TIMEOUT_MS = 100;

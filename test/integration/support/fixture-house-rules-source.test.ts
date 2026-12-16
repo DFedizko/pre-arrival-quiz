@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HouseRulesUnavailableError } from "../../../src/application/ports/house-rules-unavailable-error.ts";
+import { HouseRulesUnavailableError } from "../../../src/application/errors/house-rules-unavailable-error.ts";
 import { FixtureHouseRulesSource } from "../../support/fixture-house-rules-source.ts";
 import { FIXTURE_FILES, hashFixture } from "../../support/house-rules-fixtures.ts";
 
