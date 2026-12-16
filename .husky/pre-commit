@@ -1,0 +1,6 @@
+set -e
+
+npx lint-staged
+npm run typecheck
+npm test
+npm run build

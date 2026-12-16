@@ -21,15 +21,25 @@
         "test:integration": "vitest run --project integration",
         "test:e2e": "vitest run --project e2e",
         "test:watch": "vitest",
-        "test:coverage": "vitest run --coverage"
+        "test:coverage": "vitest run --coverage",
+        "prepare": "husky"
     },
     "devDependencies": {
         "@types/node": "^26.6.12",
         "@vitest/coverage-v8": "^5.1.2",
+        "husky": "^9.1.7",
+        "lint-staged": "^17.7.0",
         "oxlint": "^1.98.0",
         "oxlint-tsgolint": "^7.0.2009",
         "prettier": "^3.10.3",
         "typescript": "^7.0.2",
         "vitest": "^5.1.2"
+    },
+    "lint-staged": {
+        "*.{ts,js,mjs,cjs}": [
+            "oxlint --fix",
+            "prettier --write"
+        ],
+        "*.{json,md,yml,yaml}": "prettier --write"
     }
 }
