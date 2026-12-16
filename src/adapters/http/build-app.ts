@@ -2,19 +2,27 @@ import Fastify, { type FastifyServerOptions } from "fastify";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import type { GenerateQuiz } from "../../application/use-cases/generate-quiz.ts";
 import { handleHttpError } from "./handle-http-error.ts";
+import { type AttemptRoutesOptions, attemptRoutes } from "./routes/attempt-routes.ts";
 import { healthRoutes } from "./routes/health-routes.ts";
 import { quizRoutes } from "./routes/quiz-routes.ts";
+import { type ReportRoutesOptions, reportRoutes } from "./routes/report-routes.ts";
 
-export type UseCases = {
-    readonly generateQuiz: GenerateQuiz;
-};
+export type UseCases = AttemptRoutesOptions &
+    ReportRoutesOptions & {
+        readonly generateQuiz: GenerateQuiz;
+    };
 
-export const buildApp = ({ generateQuiz }: UseCases, options: FastifyServerOptions = {}) => {
+export const buildApp = (
+    { generateQuiz, getMostMissedReport, ...attemptUseCases }: UseCases,
+    options: FastifyServerOptions = {},
+) => {
     const app = Fastify(options);
     app.setValidatorCompiler(validatorCompiler);
     app.setSerializerCompiler(serializerCompiler);
     app.setErrorHandler(handleHttpError);
     app.register(healthRoutes);
     app.register(quizRoutes, { generateQuiz });
+    app.register(attemptRoutes, attemptUseCases);
+    app.register(reportRoutes, { getMostMissedReport });
     return app;
 };
