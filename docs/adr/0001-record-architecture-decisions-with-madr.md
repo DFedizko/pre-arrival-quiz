@@ -20,19 +20,19 @@ choices. Where do we write them down, and in what form, so the reasons survive?
 
 ## Considered Options
 
-- MADR 4.0 files in `docs/decisions/`
+- MADR 4.0 files in `docs/adr/`
 - Free-form notes in the README or CLAUDE.md
 - No written record (decisions live in pull requests and chat)
 
 ## Decision Outcome
 
-Chosen option: "MADR 4.0 files in `docs/decisions/`", because it is a widely used plain Markdown format with
+Chosen option: "MADR 4.0 files in `docs/adr/`", because it is a widely used plain Markdown format with
 fixed sections for context, options and consequences, and it lives in the repository.
 
 - Files are named `NNNN-title-with-dashes.md`, numbered from 0001.
 - An accepted ADR is never edited, except to set its status to `superseded by ADR-NNNN` when a newer ADR
   replaces it.
-- `docs/decisions/README.md` indexes every ADR, and CLAUDE.md imports that index.
+- `docs/adr/README.md` indexes every ADR, and CLAUDE.md imports that index.
 
 ### Consequences
 
@@ -47,7 +47,7 @@ not edited beyond their status.
 
 ## Pros and Cons of the Options
 
-### MADR 4.0 files in `docs/decisions/`
+### MADR 4.0 files in `docs/adr/`
 
 - Good, because the template asks for options and consequences, not only the outcome.
 - Good, because it is plain Markdown, versioned and reviewed with the code.

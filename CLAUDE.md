@@ -55,9 +55,9 @@ Use these names in code, routes and tables. Do not invent synonyms.
 
 ## Decisions
 
-Architecture decisions are recorded as ADRs in `docs/decisions/`; a new architectural choice needs a new ADR.
+Architecture decisions are recorded as ADRs in `docs/adr/`; a new architectural choice needs a new ADR.
 
-@docs/decisions/README.md
+@docs/adr/README.md
 
 ## Commands
 
