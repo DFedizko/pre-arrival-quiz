@@ -12,10 +12,14 @@ export class BuildingCatalogJsonAdapter implements BuildingCatalog {
     constructor(private readonly path: string | URL = BuildingCatalogJsonAdapter.DEFAULT_PATH) {}
 
     async find(buildingId: string): Promise<Building> {
-        this.buildings ??= this.readBuildings();
-        const building = (await this.buildings).find((candidate) => candidate.id === buildingId);
+        const building = (await this.list()).find((candidate) => candidate.id === buildingId);
         if (!building) throw new BuildingNotFoundError(buildingId);
         return building;
+    }
+
+    async list(): Promise<readonly Building[]> {
+        this.buildings ??= this.readBuildings();
+        return this.buildings;
     }
 
     private async readBuildings(): Promise<readonly Building[]> {

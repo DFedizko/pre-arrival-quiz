@@ -10,4 +10,8 @@ export class StubBuildingCatalog implements BuildingCatalog {
         if (!building) throw new BuildingNotFoundError(buildingId);
         return building;
     }
+
+    async list(): Promise<readonly Building[]> {
+        return this.buildings;
+    }
 }

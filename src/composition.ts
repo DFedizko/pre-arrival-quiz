@@ -9,6 +9,7 @@ import { QuizRepositorySqliteAdapter } from "./adapters/persistence/quiz-reposit
 import { GenerateQuiz } from "./application/use-cases/generate-quiz.ts";
 import { GetAttempt } from "./application/use-cases/get-attempt.ts";
 import { GetMostMissedReport } from "./application/use-cases/get-most-missed-report.ts";
+import { ListBuildings } from "./application/use-cases/list-buildings.ts";
 import { StartAttempt } from "./application/use-cases/start-attempt.ts";
 import { StartRetake } from "./application/use-cases/start-retake.ts";
 import { SubmitAttempt } from "./application/use-cases/submit-attempt.ts";
@@ -26,6 +27,7 @@ export const createUseCases = (databasePath = QuizRepositorySqliteAdapter.DEFAUL
     );
     return {
         generateQuiz,
+        listBuildings: new ListBuildings(buildings),
         startAttempt: new StartAttempt(generateQuiz, quizzes, attempts),
         getAttempt: new GetAttempt(quizzes, attempts),
         submitAttempt: new SubmitAttempt(quizzes, attempts),

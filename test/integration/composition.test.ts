@@ -9,6 +9,7 @@ import { BuildingNotFoundError } from "../../src/application/errors/building-not
 import { GenerateQuiz } from "../../src/application/use-cases/generate-quiz.ts";
 import { GetAttempt } from "../../src/application/use-cases/get-attempt.ts";
 import { GetMostMissedReport } from "../../src/application/use-cases/get-most-missed-report.ts";
+import { ListBuildings } from "../../src/application/use-cases/list-buildings.ts";
 import { StartAttempt } from "../../src/application/use-cases/start-attempt.ts";
 import { StartRetake } from "../../src/application/use-cases/start-retake.ts";
 import { SubmitAttempt } from "../../src/application/use-cases/submit-attempt.ts";
@@ -34,6 +35,7 @@ describe("createUseCases", () => {
             submitAttempt: expect.any(SubmitAttempt),
             startRetake: expect.any(StartRetake),
             getMostMissedReport: expect.any(GetMostMissedReport),
+            listBuildings: expect.any(ListBuildings),
         });
         await expect(useCases.generateQuiz.execute({ buildingId: "nowhere-towers" })).rejects.toThrow(
             BuildingNotFoundError,
