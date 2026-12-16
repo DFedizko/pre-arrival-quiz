@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Quizzes: front desk</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="/css/base.css" />
+        <link rel="stylesheet" href="/css/desk.css" />
+        <script type="module" src="/js/admin.js"></script>
+    </head>
+    <body class="desk">
+        <a class="skip-link" href="#main">Skip to the quizzes</a>
+        <header class="lobby-bar">
+            <div class="lobby-bar__inner desk__frame">
+                <span class="lobby-bar__name">Front desk</span>
+                <nav aria-label="Staff pages">
+                    <a href="/desk">Guests and rules</a>
+                    <a href="/admin" aria-current="page">Quizzes</a>
+                    <a href="/">Guest page</a>
+                </nav>
+            </div>
+        </header>
+        <main id="main" class="desk__frame admin">
+            <h1>Quizzes</h1>
+            <p class="admin__lead">
+                Each building has one quiz, written from its house rules and checked against them. Refreshing reads the
+                house rules again: if they changed, guests get a new version; if not, the current quiz stays.
+            </p>
+            <p id="admin-alert" class="alert" role="alert" hidden></p>
+            <div id="building-quizzes" class="admin__buildings"></div>
+        </main>
+    </body>
+</html>

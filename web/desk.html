@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Front desk: house rules guests miss</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="/css/base.css" />
+        <link rel="stylesheet" href="/css/desk.css" />
+        <script type="module" src="/js/desk.js"></script>
+    </head>
+    <body class="desk">
+        <a class="skip-link" href="#main">Skip to the report</a>
+        <header class="lobby-bar">
+            <div class="lobby-bar__inner desk__frame">
+                <span class="lobby-bar__name">Front desk</span>
+                <nav aria-label="Staff pages">
+                    <a href="/desk" aria-current="page">Guests and rules</a>
+                    <a href="/admin">Quizzes</a>
+                    <a href="/">Guest page</a>
+                </nav>
+            </div>
+        </header>
+        <main id="main" class="desk__frame desk__layout">
+            <section class="report" aria-labelledby="report-title">
+                <div class="report__head">
+                    <h1 id="report-title">Rules guests get wrong</h1>
+                    <div class="building-picker">
+                        <label for="report-building">Building</label>
+                        <select id="report-building"></select>
+                    </div>
+                </div>
+                <p class="report__summary" id="report-summary" aria-live="polite"></p>
+                <p id="report-alert" class="alert" role="alert" hidden></p>
+                <div id="report-body"></div>
+            </section>
+
+            <aside class="lookup" aria-labelledby="lookup-title">
+                <h2 id="lookup-title">Look up a guest</h2>
+                <form id="lookup-form" class="lookup__form" novalidate>
+                    <label for="attempt-id">Front desk reference</label>
+                    <input
+                        id="attempt-id"
+                        name="attemptId"
+                        type="text"
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                    />
+                    <p class="hint">The guest sees it at the end of their quiz.</p>
+                    <button class="button" type="submit" id="lookup-button">Look up</button>
+                </form>
+                <p id="lookup-alert" class="alert" role="alert" hidden></p>
+                <div id="lookup-result" aria-live="polite"></div>
+            </aside>
+        </main>
+    </body>
+</html>
