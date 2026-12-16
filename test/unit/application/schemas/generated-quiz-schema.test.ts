@@ -25,8 +25,19 @@ describe("generatedQuizSchema", () => {
         expect(parse(Array.from({ length: count }, () => FIRST)).success).toBe(false);
     });
 
-    it.each(["text", "options", "correctOptionIds", "sourceQuote"])("rejects a question without %s", (field) => {
-        expect(parse(withFirst({ [field]: undefined })).success).toBe(false);
+    it.each(["text", "options", "correctOptionIds", "sourceQuote", "risk"])(
+        "rejects a question without %s",
+        (field) => {
+            expect(parse(withFirst({ [field]: undefined })).success).toBe(false);
+        },
+    );
+
+    it.each(["low", "medium", "high"])("accepts the risk %s", (risk) => {
+        expect(parse(withFirst({ risk })).success).toBe(true);
+    });
+
+    it.each(["extreme", "HIGH", "", 3])("rejects the risk %j", (risk) => {
+        expect(parse(withFirst({ risk })).success).toBe(false);
     });
 
     it.each([

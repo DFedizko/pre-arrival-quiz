@@ -28,4 +28,8 @@ describe("generate-quiz prompt", () => {
     it("puts the costliest rules last", () => {
         expect(GENERATE_QUIZ_INSTRUCTIONS).toMatch(/costliest consequences.*come last/s);
     });
+
+    it("asks for a low, medium or high risk tag on every question", () => {
+        expect(GENERATE_QUIZ_INSTRUCTIONS).toMatch(/risk.*"low".*"medium".*"high"/s);
+    });
 });

@@ -1,10 +1,18 @@
+import type { QuestionRisk } from "../../src/domain/question-risk.ts";
+
 type GeneratedQuestionInput = {
     readonly text: string;
     readonly sourceQuote: string;
     readonly correctOptionIds?: readonly string[];
+    readonly risk?: QuestionRisk;
 };
 
-export const generatedQuestion = ({ text, sourceQuote, correctOptionIds = ["A"] }: GeneratedQuestionInput) => ({
+export const generatedQuestion = ({
+    text,
+    sourceQuote,
+    correctOptionIds = ["A"],
+    risk = "low",
+}: GeneratedQuestionInput) => ({
     text,
     options: [
         { id: "A", text: "First option" },
@@ -14,6 +22,7 @@ export const generatedQuestion = ({ text, sourceQuote, correctOptionIds = ["A"] 
     ],
     correctOptionIds: [...correctOptionIds],
     sourceQuote,
+    risk,
 });
 
 export const HARBOR_LOFTS_QUESTIONS = [
