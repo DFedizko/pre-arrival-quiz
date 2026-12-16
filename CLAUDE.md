@@ -107,7 +107,7 @@ Run `source ~/.nvm/nvm.sh && nvm use` first: the project pins Node 26 in `.nvmrc
 - Variables, functions, methods and constants have at most 30 characters. Class, component and file names may
   be longer.
 - `src/application/ports/` holds interfaces only; concrete application error classes live in
-  `src/application/errors/`, and domain errors stay in `src/domain/`.
+  `src/application/errors/`, and domain errors live in `src/domain/errors/`.
 - Generated files (route trees, type definitions, lockfiles) are exempt. Never edit them by hand; regenerate
   them with their tool, and gitignore them when the tool can rebuild them.
 

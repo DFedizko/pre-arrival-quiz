@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DomainError } from "../../../src/domain/domain-error.ts";
+import { DomainError } from "../../../src/domain/errors/domain-error.ts";
 import { FinalScore, type WeightedScore } from "../../../src/domain/final-score.ts";
 
 const FIVE_WEIGHTS = [1, 1.1, 1.21, 1.331, 1.4641];

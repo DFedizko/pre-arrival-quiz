@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HouseRules } from "../../../src/domain/house-rules.ts";
-import { NotEnoughQuestionsError } from "../../../src/domain/not-enough-questions-error.ts";
+import { NotEnoughQuestionsError } from "../../../src/domain/errors/not-enough-questions-error.ts";
 import { Quiz } from "../../../src/domain/quiz.ts";
 import { generatedQuestion, HARBOR_LOFTS_QUESTIONS } from "../../support/generated-quizzes.ts";
 

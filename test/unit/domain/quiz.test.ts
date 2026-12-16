@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DomainError } from "../../../src/domain/domain-error.ts";
+import { DomainError } from "../../../src/domain/errors/domain-error.ts";
 import { Quiz, type QuizProps } from "../../../src/domain/quiz.ts";
 import { buildQuestion, buildQuestions } from "../../support/questions.ts";
 

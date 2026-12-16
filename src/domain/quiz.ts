@@ -1,7 +1,7 @@
-import { DomainError } from "./domain-error.ts";
+import { DomainError } from "./errors/domain-error.ts";
 import { FinalScore, type WeightedScore } from "./final-score.ts";
 import type { HouseRules } from "./house-rules.ts";
-import { NotEnoughQuestionsError, type RejectedCandidate } from "./not-enough-questions-error.ts";
+import { NotEnoughQuestionsError, type RejectedCandidate } from "./errors/not-enough-questions-error.ts";
 import { Question, type QuestionProps } from "./question.ts";
 import { QuizWeights } from "./quiz-weights.ts";
 

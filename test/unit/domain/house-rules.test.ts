@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { DomainError } from "../../../src/domain/domain-error.ts";
+import { DomainError } from "../../../src/domain/errors/domain-error.ts";
 import { HouseRules } from "../../../src/domain/house-rules.ts";
 
 const SOURCE_URL = "https://example.test/house-rules.md";

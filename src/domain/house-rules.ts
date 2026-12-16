@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { DomainError } from "./domain-error.ts";
+import { DomainError } from "./errors/domain-error.ts";
 
 export type HouseRulesProps = {
     readonly content: string;

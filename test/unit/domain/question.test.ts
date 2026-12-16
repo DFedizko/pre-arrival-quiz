@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DomainError } from "../../../src/domain/domain-error.ts";
+import { DomainError } from "../../../src/domain/errors/domain-error.ts";
 import { Question, type QuestionOption, type QuestionProps } from "../../../src/domain/question.ts";
 
 const OPTIONS: readonly QuestionOption[] = [
