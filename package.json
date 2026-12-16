@@ -8,20 +8,28 @@
     },
     "scripts": {
         "typecheck": "tsc --noEmit",
-        "build": "tsc",
+        "build": "tsc -p tsconfig.build.json",
         "watch": "node --watch --env-file-if-exists=.env src/index.ts",
         "start": "node --env-file-if-exists=.env dist/index.js",
         "lint": "oxlint",
         "lint:fix": "oxlint --fix",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "check": "npm run typecheck && npm run lint && npm run format:check"
+        "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
+        "test": "vitest run",
+        "test:unit": "vitest run --project unit",
+        "test:integration": "vitest run --project integration",
+        "test:e2e": "vitest run --project e2e",
+        "test:watch": "vitest",
+        "test:coverage": "vitest run --coverage"
     },
     "devDependencies": {
         "@types/node": "^26.6.12",
+        "@vitest/coverage-v8": "^5.1.2",
         "oxlint": "^1.98.0",
         "oxlint-tsgolint": "^7.0.2009",
         "prettier": "^3.10.3",
-        "typescript": "^7.0.2"
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2"
     }
 }
