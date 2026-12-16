@@ -12,10 +12,12 @@ import { type FixtureFile, readFixture } from "../__fixtures__/house-rules.fixtu
 const HARBOR_LOFTS = "house-rules-harbor-lofts.md";
 const PINE_COURT = "house-rules-pine-court.md";
 
+const MODELS = { generatedBy: "stub/generator", judgedBy: "stub/judge" };
+
 const buildQuiz = async (file: FixtureFile, questions: readonly unknown[]) => {
     const houseRules = new HouseRules({ content: (await readFixture(file)).toString("utf8"), sourceUrl: file });
     const { questions: candidates } = generatedQuizSchema.parse({ questions });
-    return Quiz.create({ buildingId: file, version: 1, houseRules, candidates });
+    return Quiz.create({ buildingId: file, version: 1, houseRules, ...MODELS, candidates });
 };
 
 describe("a generated quiz for the sample buildings", () => {

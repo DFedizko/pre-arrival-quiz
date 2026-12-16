@@ -28,6 +28,8 @@ export type GenerateQuizOutput = {
     readonly buildingId: string;
     readonly version: number;
     readonly houseRulesHash: string;
+    readonly generatedBy: string;
+    readonly judgedBy: string;
     readonly questions: readonly QuizQuestionOutput[];
 };
 
@@ -77,11 +79,20 @@ export class GenerateQuiz {
         }
     }
 
-    private toOutput({ buildingId, version, houseRulesHash, questions }: Quiz): GenerateQuizOutput {
+    private toOutput({
+        buildingId,
+        version,
+        houseRulesHash,
+        generatedBy,
+        judgedBy,
+        questions,
+    }: Quiz): GenerateQuizOutput {
         return {
             buildingId,
             version,
             houseRulesHash,
+            generatedBy,
+            judgedBy,
             questions: questions.map(({ id, text, options, risk }) => ({ id, text, options, risk })),
         };
     }
@@ -93,14 +104,15 @@ export class GenerateQuiz {
         canRetry = true,
     ): Promise<Quiz> {
         const { modelName, quiz } = await this.generator.generate(houseRules);
-        const { supportedIndexes } = await this.judge.judge({
+        const judgement = await this.judge.judge({
             houseRules,
             candidates: quiz.questions,
             generatingModel: modelName,
         });
-        const candidates = supportedIndexes.flatMap((index) => quiz.questions[index] ?? []);
+        const candidates = judgement.supportedIndexes.flatMap((index) => quiz.questions[index] ?? []);
+        const models = { generatedBy: modelName, judgedBy: judgement.modelName };
         try {
-            return Quiz.create({ buildingId, version, houseRules, candidates }).quiz;
+            return Quiz.create({ buildingId, version, houseRules, ...models, candidates }).quiz;
         } catch (error) {
             if (!canRetry || !(error instanceof NotEnoughQuestionsError)) throw error;
             return this.createQuiz(houseRules, buildingId, version, false);

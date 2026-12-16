@@ -10,7 +10,7 @@ import type { HouseRules } from "../../../../src/domain/house-rules.ts";
 import type { Quiz } from "../../../../src/domain/quiz.ts";
 import { generatedQuestion, HARBOR_LOFTS_QUESTIONS } from "../../../__fixtures__/generated-quizzes.fixture.ts";
 import { buildHouseRules, HOUSE_RULES } from "../../__fixtures__/house-rules.fixture.ts";
-import { buildQuiz } from "../../__fixtures__/quizzes.fixture.ts";
+import { buildQuiz, QUIZ_MODELS } from "../../__fixtures__/quizzes.fixture.ts";
 import { InMemoryQuizRepository } from "./__fakes__/in-memory-quiz-repository.fake.ts";
 import { StubBuildingCatalog } from "./__stubs__/building-catalog.stub.ts";
 import { StubHouseRulesSource } from "./__stubs__/house-rules-source.stub.ts";
@@ -72,6 +72,16 @@ describe("GenerateQuiz", () => {
         expect(output).toMatchObject({ buildingId: BUILDING.id, version: 1, houseRulesHash: HOUSE_RULES.contentHash });
     });
 
+    it("records the models that generated and judged the quiz", async () => {
+        const { useCase, repository } = arrange();
+
+        const output = await execute(useCase);
+
+        const models = { generatedBy: GENERATING_MODEL, judgedBy: StubQuestionJudge.MODEL_NAME };
+        expect(repository.saved[0]).toMatchObject(models);
+        expect(output).toMatchObject(models);
+    });
+
     it("returns plain questions ordered by risk, without the correct answers", async () => {
         const { useCase } = arrange();
 
@@ -98,7 +108,7 @@ describe("GenerateQuiz", () => {
 
         const output = await execute(useCase);
 
-        expect(output.version).toBe(3);
+        expect(output).toMatchObject({ version: 3, ...QUIZ_MODELS });
         expect(generator.calls).toBe(0);
         expect(repository.saved).toHaveLength(1);
     });
