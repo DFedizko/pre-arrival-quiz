@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
-export const FIXTURES_DIR = new URL("../../../fixtures/house-rules/", import.meta.url);
+export const FIXTURES_DIR = new URL("../../fixtures/house-rules/", import.meta.url);
 
 export const FIXTURE_FILES = ["house-rules-harbor-lofts.md", "house-rules-pine-court.md"] as const;
 

@@ -1,5 +1,5 @@
-import type { QuizGeneration, QuizGenerator } from "../../../../../src/application/ports/quiz-generator.ts";
-import type { HouseRules } from "../../../../../src/domain/house-rules.ts";
+import type { QuizGeneration, QuizGenerator } from "../../src/application/ports/quiz-generator.ts";
+import type { HouseRules } from "../../src/domain/house-rules.ts";
 
 export class StubQuizGenerator implements QuizGenerator {
     calls = 0;

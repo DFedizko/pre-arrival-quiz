@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HouseRulesUnavailableError } from "../../src/application/errors/house-rules-unavailable-error.ts";
-import { FixtureHouseRulesSource } from "./__fakes__/fixture-house-rules-source.fake.ts";
-import { FIXTURE_FILES, hashFixture } from "./__fixtures__/house-rules.fixture.ts";
+import { FixtureHouseRulesSource } from "../__fakes__/fixture-house-rules-source.fake.ts";
+import { FIXTURE_FILES, hashFixture } from "../__fixtures__/house-rules-files.fixture.ts";
 
 const GIST_BASE = "https://gist.githubusercontent.com/DFedizko/296f2281c7063ee398ab667e6c1b46b0/raw/";
 

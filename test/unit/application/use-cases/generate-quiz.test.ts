@@ -14,8 +14,8 @@ import { buildQuiz, QUIZ_MODELS } from "../../__fixtures__/quizzes.fixture.ts";
 import { InMemoryQuizRepository } from "./__fakes__/in-memory-quiz-repository.fake.ts";
 import { StubBuildingCatalog } from "./__stubs__/building-catalog.stub.ts";
 import { StubHouseRulesSource } from "./__stubs__/house-rules-source.stub.ts";
-import { StubQuestionJudge } from "./__stubs__/question-judge.stub.ts";
-import { StubQuizGenerator } from "./__stubs__/quiz-generator.stub.ts";
+import { StubQuestionJudge } from "../../../__stubs__/question-judge.stub.ts";
+import { StubQuizGenerator } from "../../../__stubs__/quiz-generator.stub.ts";
 
 const BUILDING = { id: "harbor-lofts", name: "Harbor Lofts", houseRulesUrl: "https://example.test/harbor.md" };
 
