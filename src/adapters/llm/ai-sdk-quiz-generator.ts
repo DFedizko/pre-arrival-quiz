@@ -1,10 +1,10 @@
-import { groq } from "@ai-sdk/groq";
 import { openrouter } from "@openrouter/ai-sdk-provider";
-import { defaultSettingsMiddleware, generateText, type LanguageModel, Output, wrapLanguageModel } from "ai";
+import { generateText, type LanguageModel, Output } from "ai";
 import { QuizGenerationFailedError } from "../../application/errors/quiz-generation-failed-error.ts";
 import type { QuizGeneration, QuizGenerator } from "../../application/ports/quiz-generator.ts";
 import { generatedQuizSchema } from "../../application/schemas/generated-quiz-schema.ts";
 import type { HouseRules } from "../../domain/house-rules.ts";
+import { GPT_OSS_120B, QWEN_3_8_27B } from "./groq-models.ts";
 import { GENERATE_QUIZ_INSTRUCTIONS, renderGenerateQuizPrompt } from "./prompts/generate-quiz-prompt.ts";
 
 export class AiSdkQuizGenerator implements QuizGenerator {
@@ -12,13 +12,8 @@ export class AiSdkQuizGenerator implements QuizGenerator {
     static readonly MAX_OUTPUT_TOKENS = 4_096;
     static readonly MAX_RETRIES = 0;
     static readonly DEFAULT_MODELS: readonly LanguageModel[] = [
-        wrapLanguageModel({
-            model: groq("openai/gpt-oss-120b"),
-            middleware: defaultSettingsMiddleware({
-                settings: { providerOptions: { groq: { reasoningEffort: "low" } } },
-            }),
-        }),
-        groq("qwen/qwen3.8-27b"),
+        GPT_OSS_120B,
+        QWEN_3_8_27B,
         openrouter("z-ai/glm-5.3:free"),
     ];
 
