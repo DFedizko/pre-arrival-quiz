@@ -31,6 +31,22 @@ const judgeWith = (models: ReturnType<typeof answeringModel>[], generatingModel 
         generatingModel,
     });
 
+const TO_JUDGE = { houseRules: HOUSE_RULES, candidates: PINE_COURT_QUESTIONS, generatingModel: GENERATOR };
+
+const recordCap = (sentCaps: object[]) => async (_url: unknown, init?: RequestInit) => {
+    const body = JSON.parse(init?.body as string);
+    sentCaps.push({ model: body.model, maxTokens: body.max_tokens });
+    return Response.json({ error: { message: "Provider down" } }, { status: 400 });
+};
+
+const stubProviders = () => {
+    const sentCaps: object[] = [];
+    vi.stubEnv("GROQ_API_KEY", "test-key");
+    vi.stubEnv("OPENROUTER_API_KEY", "test-key");
+    vi.stubGlobal("fetch", vi.fn(recordCap(sentCaps)));
+    return sentCaps;
+};
+
 const providerError = () =>
     new APICallError({
         message: "Rate limit reached",
@@ -70,6 +86,8 @@ describe("AiSdkQuestionJudge", () => {
     afterEach(() => {
         vi.restoreAllMocks();
         vi.useRealTimers();
+        vi.unstubAllEnvs();
+        vi.unstubAllGlobals();
     });
 
     it("supports every question the judge approves", async () => {
@@ -184,8 +202,17 @@ describe("AiSdkQuestionJudge", () => {
         },
     );
 
-    it("asks for fewer output tokens than Groq's free tier allows per minute", () => {
-        expect(AiSdkQuestionJudge.MAX_OUTPUT_TOKENS).toBeLessThan(GROQ_FREE_OUTPUT_PER_MINUTE);
+    it("caps each default judge's output: Qwen under Groq's free limit, reasoning models with room", async () => {
+        const sentCaps = stubProviders();
+
+        await captureFailure(new AiSdkQuestionJudge().judge(TO_JUDGE));
+
+        expect(sentCaps).toEqual([
+            { model: "qwen/qwen3.8-27b", maxTokens: AiSdkQuestionJudge.NO_THINKING_OUTPUT_TOKENS },
+            { model: "openai/gpt-oss-120b", maxTokens: AiSdkQuestionJudge.REASONING_OUTPUT_TOKENS },
+            { model: "z-ai/glm-5.3:free", maxTokens: AiSdkQuestionJudge.REASONING_OUTPUT_TOKENS },
+        ]);
+        expect(AiSdkQuestionJudge.NO_THINKING_OUTPUT_TOKENS).toBeLessThan(GROQ_FREE_OUTPUT_PER_MINUTE);
     });
 
     it("sends the house rules inside house_rules tags", async () => {
@@ -198,13 +225,11 @@ describe("AiSdkQuestionJudge", () => {
         );
     });
 
-    it("passes an abort signal and the output-token limit", async () => {
+    it("passes an abort signal", async () => {
         const model = answeringModel("judge", supportAll());
 
         await judgeWith([model]);
 
-        const [call] = model.doGenerateCalls;
-        expect(call?.abortSignal).toBeInstanceOf(AbortSignal);
-        expect(call?.maxOutputTokens).toBe(AiSdkQuestionJudge.MAX_OUTPUT_TOKENS);
+        expect(model.doGenerateCalls[0]?.abortSignal).toBeInstanceOf(AbortSignal);
     });
 });

@@ -19,3 +19,6 @@ export const QWEN_3_8_27B_NO_THINKING = wrapLanguageModel({
 });
 
 export const GLM_5_3_FREE = openrouter("z-ai/glm-5.3:free");
+
+export const capOutputTokens = (model: Parameters<typeof wrapLanguageModel>[0]["model"], maxOutputTokens: number) =>
+    wrapLanguageModel({ model, middleware: defaultSettingsMiddleware({ settings: { maxOutputTokens } }) });
