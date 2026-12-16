@@ -110,6 +110,7 @@ Run `source ~/.nvm/nvm.sh && nvm use` first: the project pins Node 26 in `.nvmrc
   be longer.
 - `src/application/ports/` holds interfaces only; concrete application error classes live in
   `src/application/errors/`, and domain errors live in `src/domain/errors/`.
+- A use case is a class in `src/application/use-cases/` with exactly one public method, `execute(input)`. Its input and output DTO types live in the same file (the output is plain data, never a domain object), and the input's Zod schema lives in `src/application/schemas/`, typed against the input DTO. Ports come in through the constructor.
 - Generated files (route trees, type definitions, lockfiles) are exempt. Never edit them by hand; regenerate
   them with their tool, and gitignore them when the tool can rebuild them.
 
