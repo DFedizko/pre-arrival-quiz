@@ -53,6 +53,12 @@ Use these names in code, routes and tables. Do not invent synonyms.
   never committed.
 - Be explicit about what is a proof of concept: name it in the README instead of hiding it.
 
+## Decisions
+
+Architecture decisions are recorded as ADRs in `docs/adr/`; a new architectural choice needs a new ADR.
+
+@docs/adr/README.md
+
 ## Commands
 
 Run `source ~/.nvm/nvm.sh && nvm use` first: the project pins Node 26 in `.nvmrc`.
