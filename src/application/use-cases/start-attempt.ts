@@ -15,6 +15,7 @@ export type AttemptQuestionOutput = {
     readonly id: string;
     readonly text: string;
     readonly options: readonly QuestionOption[];
+    readonly multipleAnswer: boolean;
 };
 
 export type StartAttemptOutput = {
@@ -48,7 +49,12 @@ export class StartAttempt {
             attemptNumber: attempt.number,
             questions: quiz.questions
                 .filter(({ id }) => attempt.questionIds.includes(id))
-                .map(({ id, text, options }) => ({ id, text, options })),
+                .map(({ id, text, options, isMultipleAnswer }) => ({
+                    id,
+                    text,
+                    options,
+                    multipleAnswer: isMultipleAnswer,
+                })),
         };
     }
 

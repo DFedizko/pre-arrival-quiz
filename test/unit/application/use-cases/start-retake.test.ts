@@ -34,7 +34,9 @@ describe("StartRetake", () => {
             id: "q1",
             text: QUIZ.questions[0]?.text,
             options: QUIZ.questions[0]?.options,
+            multipleAnswer: false,
         });
+        expect(output.questions[1]?.multipleAnswer).toBe(true);
         expect(await attempts.find(output.attemptId)).toMatchObject({ number: 2, questionIds: ["q1", "q3"] });
     });
 

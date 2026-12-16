@@ -34,7 +34,12 @@ export class GetAttempt {
             attemptNumber: attempt.number,
             questions: quiz.questions
                 .filter(({ id }) => attempt.questionIds.includes(id))
-                .map(({ id, text, options }) => ({ id, text, options })),
+                .map(({ id, text, options, isMultipleAnswer }) => ({
+                    id,
+                    text,
+                    options,
+                    multipleAnswer: isMultipleAnswer,
+                })),
             result: await this.describeResult(attempt, quiz),
         };
     }
