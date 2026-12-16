@@ -110,6 +110,14 @@ describe("Attempt", () => {
             expect(Object.isFrozen(submitted.result?.answers)).toBe(true);
         });
 
+        it("says whether it is submitted", () => {
+            const started = startAttempt();
+
+            const submitted = started.submit(QUIZ, FIRST_ANSWERS, SUBMITTED_AT);
+
+            expect([started.isSubmitted(), submitted.isSubmitted()]).toEqual([false, true]);
+        });
+
         it("returns the stored result on a second submit, without rescoring", () => {
             const submitted = submitFirst();
 

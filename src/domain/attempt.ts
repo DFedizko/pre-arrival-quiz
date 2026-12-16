@@ -22,6 +22,8 @@ export type AttemptResult = {
     readonly submittedAt: Date;
 };
 
+export type SubmittedAttempt = Attempt & { readonly result: AttemptResult };
+
 type ScoredAnswer = AttemptAnswer & { readonly weight: number };
 
 export class Attempt {
@@ -56,8 +58,8 @@ export class Attempt {
         );
     }
 
-    submit(quiz: Quiz, answers: QuizAnswers, submittedAt: Date): Attempt {
-        if (this.result) return this;
+    submit(quiz: Quiz, answers: QuizAnswers, submittedAt: Date): SubmittedAttempt {
+        if (this.isSubmitted()) return this;
         this.assertSameQuiz(quiz);
         this.assertAnswersCoverQuestions(answers);
         const scored = this.questionIds.map((questionId) => this.scoreAnswer(quiz, questionId, answers));
@@ -72,7 +74,7 @@ export class Attempt {
             percentage,
             submittedAt,
         };
-        return new Attempt(
+        const submitted = new Attempt(
             this.id,
             this.guestReference,
             this.quiz,
@@ -81,10 +83,15 @@ export class Attempt {
             this.startedAt,
             result,
         );
+        return submitted as SubmittedAttempt;
+    }
+
+    isSubmitted(): this is SubmittedAttempt {
+        return this.result !== undefined;
     }
 
     retake(startedAt: Date): Attempt {
-        if (!this.result) throw new AttemptNotSubmittedError(this.id);
+        if (!this.isSubmitted()) throw new AttemptNotSubmittedError(this.id);
         if (this.number >= Attempt.MAX_ATTEMPTS) throw new AttemptLimitReachedError(Attempt.MAX_ATTEMPTS);
         const missed = this.result.answers.filter(({ points }) => points < Question.MAX_POINTS);
         if (missed.length === 0) throw new NothingToRetakeError(this.id);
