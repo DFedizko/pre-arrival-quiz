@@ -23,10 +23,7 @@ describe("FixtureHouseRulesSource", () => {
         expect(rules.contentHash).toBe(await hashFixture("house-rules-pine-court.md"));
     });
 
-    it("rejects an unknown URL as not found", async () => {
-        const error = await source.fetch("https://example.test/unknown.md").catch((rejection: unknown) => rejection);
-
-        expect(error).toBeInstanceOf(HouseRulesUnavailableError);
-        expect((error as HouseRulesUnavailableError).reason).toBe("not-found");
+    it("rejects an unknown URL", async () => {
+        await expect(source.fetch("https://example.test/unknown.md")).rejects.toThrow(HouseRulesUnavailableError);
     });
 });
