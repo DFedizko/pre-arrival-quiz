@@ -51,6 +51,16 @@
             }
         },
         {
+            "files": ["web/**/*.js"],
+            "env": {
+                "browser": true,
+                "node": false
+            },
+            "rules": {
+                "quiz/no-comments": "error"
+            }
+        },
+        {
             "files": ["test/**/*.ts"],
             "rules": {
                 "no-magic-numbers": "off"

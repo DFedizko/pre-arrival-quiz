@@ -5,6 +5,7 @@ import { handleHttpError } from "./handle-http-error.ts";
 import { type AttemptRoutesOptions, attemptRoutes } from "./routes/attempt-routes.ts";
 import { type BuildingRoutesOptions, buildingRoutes } from "./routes/building-routes.ts";
 import { healthRoutes } from "./routes/health-routes.ts";
+import { pageRoutes } from "./routes/page-routes.ts";
 import { quizRoutes } from "./routes/quiz-routes.ts";
 import { type ReportRoutesOptions, reportRoutes } from "./routes/report-routes.ts";
 
@@ -23,6 +24,7 @@ export const buildApp = (
     app.setSerializerCompiler(serializerCompiler);
     app.setErrorHandler(handleHttpError);
     app.register(healthRoutes);
+    app.register(pageRoutes);
     app.register(buildingRoutes, { listBuildings });
     app.register(quizRoutes, { generateQuiz });
     app.register(attemptRoutes, attemptUseCases);
