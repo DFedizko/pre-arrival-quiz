@@ -1,0 +1,53 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript", "unicorn", "oxc", "import", "node"],
+    "jsPlugins": ["./tools/oxlint-plugin/index.js"],
+    "options": {
+        "typeAware": true
+    },
+    "categories": {
+        "correctness": "error"
+    },
+    "env": {
+        "node": true,
+        "es2024": true
+    },
+    "ignorePatterns": ["dist/**", "node_modules/**", "fixtures/**"],
+    "rules": {
+        "max-lines": [
+            "error",
+            {
+                "max": 300
+            }
+        ],
+        "id-length": [
+            "error",
+            {
+                "min": 1,
+                "max": 30,
+                "exceptionPatterns": ["^[A-Z][a-z][A-Za-z0-9]*$"]
+            }
+        ],
+        "no-magic-numbers": [
+            "error",
+            {
+                "ignore": [0, 1, -1],
+                "ignoreArrayIndexes": true,
+                "ignoreDefaultValues": true,
+                "ignoreReadonlyClassProperties": true,
+                "ignoreEnums": true,
+                "ignoreNumericLiteralTypes": true,
+                "ignoreTypeIndexes": true
+            }
+        ],
+        "quiz/no-loops": "error"
+    },
+    "overrides": [
+        {
+            "files": ["**/*.ts"],
+            "rules": {
+                "quiz/no-comments": "error"
+            }
+        }
+    ]
+}
