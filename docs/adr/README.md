@@ -18,9 +18,3 @@ Architecture decisions are recorded as ADRs in the [MADR 4.0](https://adr.github
   build; no `--no-verify`.
 - [0008 Quiz versions per building](0008-quiz-versions-per-building.md): one immutable quiz version per
   building for every guest; regenerate once, then the last approved version, then HTTP 503.
-
-## Adding an ADR
-
-Copy the [MADR 4.0 template](https://github.com/adr/madr/blob/4.0.0/template/adr-template.md) to
-`NNNN-title-with-dashes.md` with the next number, with status `proposed` until it is accepted. An accepted ADR
-is never edited: to change it, write a new ADR and mark the old one `superseded by ADR-NNNN`.
