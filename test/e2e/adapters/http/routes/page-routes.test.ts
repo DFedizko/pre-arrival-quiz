@@ -34,7 +34,7 @@ describe("pages", () => {
         expect(response.headers.get("content-type")).toContain(contentType);
     });
 
-    it("keeps answering 404 as JSON for an unknown path", async () => {
+    it("answers 404 for an unknown path", async () => {
         server = await startQuizServer();
 
         const response = await fetch(`${server.url}/nowhere`);
