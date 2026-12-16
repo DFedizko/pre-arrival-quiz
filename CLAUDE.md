@@ -57,13 +57,18 @@ Use these names in code, routes and tables. Do not invent synonyms.
 
 Run `source ~/.nvm/nvm.sh && nvm use` first: the project pins Node 26 in `.nvmrc`.
 
-- `npm run typecheck`: type-check without emitting.
-- `npm run build`: compile `src/` to `dist/`.
+- `npm run typecheck`: type-check `src/`, `test/` and the configs without emitting (`tsconfig.json`).
+- `npm run build`: compile `src/` only to `dist/` (`tsconfig.build.json`).
 - `npm start`: run the compiled `dist/index.js`, loading `.env` if it exists.
 - `npm run watch`: run `src/index.ts` and restart on change, loading `.env` if it exists.
 - `npm run lint`: Oxlint (type-aware); enforces the code rules below. `npm run lint:fix` applies safe fixes.
 - `npm run format`: format with Prettier; `npm run format:check` only checks.
-- `npm run check`: typecheck, lint and format check in one go; run it before every commit.
+- `npm test`: run every Vitest project once (unit, integration, e2e).
+- `npm run test:unit`, `npm run test:integration`, `npm run test:e2e`: run one level of the pyramid.
+- `npm run test:watch`: Vitest in watch mode.
+- `npm run test:coverage`: run once with v8 coverage of `src/` (report in `coverage/`).
+- One test file: `npx vitest run test/unit/scoring.test.ts` (add `:<line>` to run the test on that line).
+- `npm run check`: typecheck, lint, format check and tests in one go; run it before every commit.
 
 ## TypeScript and modules
 
@@ -96,7 +101,15 @@ Run `source ~/.nvm/nvm.sh && nvm use` first: the project pins Node 26 in `.nvmrc
 
 ## Workflow
 
-- Write tests first for scoring and for generation validation.
+- TDD: write the failing test first, then the code that makes it pass. Scoring and generation
+  validation never get code without a test first.
+- Tests live in `test/<level>/`, mirroring `src/`, named `*.test.ts`:
+    - `unit`: pure domain logic, no I/O.
+    - `integration`: one adapter against its real dependency (DB, fixture files, AI SDK with a mocked model).
+    - `e2e`: the REST API end to end, wired with fake adapters.
+- Tests never call real LLM APIs: they swap in fake adapters through the ports.
+- The pre-commit hook (Husky) runs lint-staged (Oxlint fix + Prettier on staged files), typecheck, tests
+  and build, stopping at the first failure. Never bypass it with `--no-verify`; fix what it reports.
 - Commits: Conventional Commits, at most 50 characters, one line, no body, no AI signature or
   Co-Authored-By.
 - `fixtures/house-rules/` holds the sample house rules verbatim: never edit them.
