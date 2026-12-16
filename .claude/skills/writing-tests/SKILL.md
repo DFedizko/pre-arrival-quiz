@@ -1,6 +1,10 @@
 ---
 name: writing-tests
-description: How to write tests and test doubles in pre-arrival-quiz. Use whenever you write, change, move or review a test (`*.test.ts`, Vitest, `test/unit`, `test/integration`, `test/e2e`) or a test double (fake, stub, mock, fixture, `__fakes__`, `__stubs__`, `__mocks__`, `__fixtures__`), and before any production code under TDD.
+description: Project rules for tests and test doubles in pre-arrival-quiz (Vitest, TDD, AAA, FIRST, fakes, stubs, mocks, fixtures).
+when_to_use: Writing, changing, moving or reviewing a test (`*.test.ts`, `test/unit`, `test/integration`, `test/e2e`) or a test double (`__fakes__`, `__stubs__`, `__mocks__`, `__fixtures__`); and before writing any production code, since TDD starts with a failing test.
+paths:
+    - "test/**"
+    - "**/*.test.ts"
 ---
 
 # Writing tests
