@@ -36,6 +36,7 @@ Use these names in code, routes and tables. Do not invent synonyms.
   Formula: 4 * max(0, correct picks - wrong picks) / correct options (see `docs/business/0001-multiple-answer-scoring.md`).
 - Weights form a geometric sequence starting at 1.0 and growing 10% per question: 1.0, 1.1, 1.21, ...
 - Final score = sum(weight_i * score_i) / sum(weight_i).
+- Questions are ordered by risk, costliest last, so they carry the biggest weights (see `docs/business/0002-order-questions-by-risk.md`).
 - Scoring is pure, deterministic and covered by unit tests.
 - The app must run against any house-rules URL without code changes. Two sample buildings live in
   `fixtures/house-rules/`; both must always work.
