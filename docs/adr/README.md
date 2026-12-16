@@ -16,6 +16,8 @@ Architecture decisions are recorded as ADRs in the [MADR 4.0](https://adr.github
   tests first, unit to end-to-end, never a real LLM call.
 - [0007 Git hooks with Husky](0007-git-hooks-with-husky.md): pre-commit runs lint, format, typecheck, tests and
   build; no `--no-verify`.
+- [0008 Quiz versions per building](0008-quiz-versions-per-building.md): one immutable quiz version per
+  building for every guest; regenerate once, then the last approved version, then HTTP 503.
 
 ## Adding an ADR
 
