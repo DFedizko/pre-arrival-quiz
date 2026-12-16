@@ -4,9 +4,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BuildingCatalogJsonAdapter } from "../../../../../../src/adapters/config/building-catalog-json-adapter.ts";
 import { buildApp } from "../../../../../../src/adapters/http/build-app.ts";
+import { AttemptRepositorySqliteAdapter } from "../../../../../../src/adapters/persistence/attempt-repository-sqlite-adapter.ts";
 import { QuizRepositorySqliteAdapter } from "../../../../../../src/adapters/persistence/quiz-repository-sqlite-adapter.ts";
 import type { QuizGeneration } from "../../../../../../src/application/ports/quiz-generator.ts";
 import { GenerateQuiz } from "../../../../../../src/application/use-cases/generate-quiz.ts";
+import { GetAttempt } from "../../../../../../src/application/use-cases/get-attempt.ts";
+import { StartAttempt } from "../../../../../../src/application/use-cases/start-attempt.ts";
+import { StartRetake } from "../../../../../../src/application/use-cases/start-retake.ts";
+import { SubmitAttempt } from "../../../../../../src/application/use-cases/submit-attempt.ts";
 import { FixtureHouseRulesSource } from "../../../../../__fakes__/fixture-house-rules-source.fake.ts";
 import { PINE_COURT_QUESTIONS } from "../../../../../__fixtures__/generated-quizzes.fixture.ts";
 import { StubQuestionJudge } from "../../../../../__stubs__/question-judge.stub.ts";
@@ -27,18 +32,30 @@ export const startQuizServer = async (
     generations: readonly (QuizGeneration | Error)[] = [PINE_COURT_GENERATION],
 ): Promise<QuizServer> => {
     const folder = join(tmpdir(), `quiz-e2e-${randomUUID()}`);
+    const databasePath = join(folder, "quiz.db");
     const generator = new StubQuizGenerator(generations);
+    const quizzes = new QuizRepositorySqliteAdapter(databasePath);
+    const attempts = new AttemptRepositorySqliteAdapter(databasePath);
+    const buildings = new BuildingCatalogJsonAdapter();
     const generateQuiz = new GenerateQuiz(
-        new BuildingCatalogJsonAdapter(),
+        buildings,
         new FixtureHouseRulesSource(),
         generator,
         new StubQuestionJudge(),
-        new QuizRepositorySqliteAdapter(join(folder, "quiz.db")),
+        quizzes,
     );
-    const app = buildApp({ generateQuiz });
+    const app = buildApp({
+        generateQuiz,
+        startAttempt: new StartAttempt(generateQuiz, quizzes, attempts),
+        getAttempt: new GetAttempt(quizzes, attempts),
+        submitAttempt: new SubmitAttempt(quizzes, attempts),
+        startRetake: new StartRetake(quizzes, attempts),
+    });
     const url = await app.listen({ port: 0, host: "127.0.0.1" });
     const stop = async () => {
         await app.close();
+        quizzes.close();
+        attempts.close();
         await rm(folder, { recursive: true, force: true });
     };
     return { url, generator, stop };
