@@ -1,22 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { HouseRules } from "../../../src/domain/house-rules.ts";
 import { NotEnoughQuestionsError } from "../../../src/domain/errors/not-enough-questions-error.ts";
 import type { QuestionRisk } from "../../../src/domain/question-risk.ts";
 import { Quiz } from "../../../src/domain/quiz.ts";
 import { generatedQuestion, HARBOR_LOFTS_QUESTIONS } from "../../__fixtures__/generated-quizzes.fixture.ts";
-
-const HOUSE_RULES = new HouseRules({
-    sourceUrl: "https://example.test/rules.md",
-    content: [
-        "- Check-in opens at **4:00 PM**.",
-        "- Quiet hours are **10:00 PM to 8:00 AM** every day.",
-        "- A spot must be booked in advance and costs",
-        "  **$18 per night**.",
-        "- A **$250 security deposit** is held on your card at check-in.",
-        "- Smoking and vaping are not allowed anywhere in the building, including balconies.",
-        "- Glass and cardboard go to the blue bins on level B1, never in the chute.",
-    ].join("\n"),
-});
+import { HOUSE_RULES } from "../__fixtures__/house-rules.fixture.ts";
 
 const MADE_UP = generatedQuestion({ text: "When is check-out?", sourceQuote: "Check-out is possible until 2:00 PM." });
 
