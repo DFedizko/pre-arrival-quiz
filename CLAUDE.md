@@ -17,10 +17,12 @@ Use these names in code, routes and tables. Do not invent synonyms.
 
 - **Building**: a property with one house-rules source.
 - **House rules**: a Markdown page fetched from a configurable URL. Never hardcode a building's content.
-- **Quiz**: 5 to 8 questions generated from one building's house rules.
+- **Quiz**: 5 to 8 questions generated from one building's house rules, stored as a quiz version.
+- **Quiz version**: an immutable quiz generated from one building's house rules; every guest of the building
+  takes the current version.
 - **Question**: a prompt with exactly 4 options. Either single-answer (one correct option) or
   multiple-answer (two or more correct options). Each question cites the house-rules text it is based on.
-- **Attempt**: one guest answering one quiz.
+- **Attempt**: one guest answering one quiz version; it references that version.
 - **Answer**: the options a guest selected for one question in one attempt.
 - **Question score**: 0 to 4 points for one answer.
 - **Weight**: the weight of a question in the final score.
@@ -39,6 +41,7 @@ Use these names in code, routes and tables. Do not invent synonyms.
 - Scoring is pure, deterministic and covered by unit tests.
 - The app must run against any house-rules URL without code changes. Two sample buildings live in
   `fixtures/house-rules/`; both must always work.
+- Quizzes are generated once per building and versioned, never per guest (see ADR 0008).
 - All content is synthetic. Never add real guest data.
 
 ## LLM rules
