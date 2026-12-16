@@ -7,3 +7,6 @@ for guests and front-desk staff. Architecture decisions live in [`docs/adr/`](..
   scaled to 4 points; the same formula scores single-answer questions.
 - [0002 Order questions by risk](0002-order-questions-by-risk.md): questions are sorted low to high risk, so the
   costliest rules carry the biggest weights.
+- [0003 Passing score and front-desk view](0003-passing-score-and-front-desk-view.md): 80% on the combined result, informative only; staff see missed questions with their house-rules quotes.
+- [0004 Retakes repeat only missed questions](0004-retakes-repeat-only-missed-questions.md): a retake is a new attempt with only the missed questions, at most 3 attempts.
+- [0005 Most-missed report from first attempts](0005-most-missed-report-from-first-attempts.md): per question, share missed and the most-picked wrong option, from first attempts only.
