@@ -7,7 +7,7 @@ date: 2026-12-16
 
 ## Context and Problem Statement
 
-The project is written test-first (ADR-0007) in TypeScript 7 on Node 26. It needs unit, integration and
+The project is written test-first (ADR-0006) in TypeScript 7 on Node 26. It needs unit, integration and
 end-to-end tests, and mocks for adapters. Which test runner do we use?
 
 ## Decision Drivers

@@ -32,7 +32,7 @@ Chosen option: "TDD with a full test pyramid and fake adapters behind the ports"
 - Integration tests cover the adapters: the SQLite repository, house-rules fetching against `fixtures/`, and
   the AI SDK adapter with a mocked model.
 - End-to-end tests drive the REST API with in-memory or fake adapters swapped in through the hexagonal ports
-  (ADR-0003).
+  (ADR-0002).
 - No test ever calls a real LLM API. The fake generator can return malformed output on purpose to test
   validation.
 

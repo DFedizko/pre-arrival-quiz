@@ -33,7 +33,7 @@ Chosen option: "Schema validation, source-quote check and a judge model". Every 
 2. Source quote: each question carries a `sourceQuote`, and code verifies it is present in the fetched house
    rules, after normalizing whitespace and Markdown emphasis.
 3. Judge: a second model checks that the marked answers follow from the quote and that the distractors are
-   wrong. The judge is never the generating model (ADR-0004).
+   wrong. The judge is never the generating model (ADR-0003).
 
 A question that fails any check is dropped and never shown to a guest. What happens when too few questions
 survive (retry, fallback, or a shorter quiz) is to be decided in a later ADR.

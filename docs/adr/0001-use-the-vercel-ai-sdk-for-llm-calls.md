@@ -34,7 +34,7 @@ argument, so each fallback step is a one-line change.
 
 ### Consequences
 
-- Good, because the fallback chain (ADR-0004) is a list of models passed to the same call.
+- Good, because the fallback chain (ADR-0003) is a list of models passed to the same call.
 - Good, because Mastra is built on the AI SDK, so moving to it later would not rewrite our prompts or schemas.
 - Good, because Langfuse observability can be added later through its AI SDK integration (not part of this
   decision).
