@@ -102,7 +102,7 @@ const seedFirstAttempts = async (url: string, picks: readonly GuestPicks[]) => {
     );
 };
 
-const TWO_OF_FIVE_MISS_QUIET_HOURS: readonly GuestPicks[] = [{ q2: ["B"] }, { q2: ["C"] }, { q1: ["B"] }, {}, {}];
+const TWO_OF_FIVE_MISS_QUIET_HOURS: readonly GuestPicks[] = [{ q2: ["B"] }, { q2: ["B"] }, { q1: ["B"] }, {}, {}];
 
 describe("POST /buildings/:buildingId/quiz/past-mistakes", () => {
     it("saves the next version focused on the rule 2 of 5 guests missed, with its coverage", async () => {

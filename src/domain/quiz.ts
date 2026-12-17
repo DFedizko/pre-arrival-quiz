@@ -3,6 +3,7 @@ import { FinalScore, type WeightedScore } from "./final-score.ts";
 import { NotEnoughQuestionsError, type RejectedCandidate } from "./errors/not-enough-questions-error.ts";
 import { HouseRules } from "./house-rules.ts";
 import type { MissedRule } from "./past-mistakes.ts";
+import { OptionShuffle } from "./option-shuffle.ts";
 import { Question, type QuestionProps } from "./question.ts";
 import { RISKS_LOW_TO_HIGH } from "./question-risk.ts";
 import { QUIZ_STRATEGIES, QuizStrategy } from "./quiz-strategy.ts";
@@ -89,7 +90,10 @@ export class Quiz {
 
     static create({ houseRules, candidates, ...identity }: QuizCandidates): QuizCreation {
         const reviews = candidates.map((candidate, index) => Quiz.reviewCandidate(candidate, index, houseRules));
-        const questions = Quiz.sortByRisk(reviews.filter((review) => review instanceof Question));
+        const accepted = reviews.filter((review) => review instanceof Question);
+        const questions = Quiz.sortByRisk(
+            accepted.map((question) => OptionShuffle.shuffle(question, houseRules.contentHash)),
+        );
         const rejected = reviews.flatMap((review) => (review instanceof Question ? [] : [review]));
         if (questions.length < Quiz.MIN_QUESTIONS) throw new NotEnoughQuestionsError(questions.length, rejected);
         const quiz = new Quiz({ ...identity, houseRulesHash: houseRules.contentHash, questions });

@@ -44,12 +44,12 @@ describe("GET /buildings/:buildingId/most-missed", () => {
             firstAttempts: 3,
             missedCount: 2,
             missedPercentage: 66.67,
-            mostPickedWrongOption: { id: "B", text: "Second option", count: 2 },
+            mostPickedWrongOption: { id: expect.any(String), text: "Second option", count: 2 },
             wrongOptionBeatsRight: true,
         });
         expect(report.questions[2]).toMatchObject({
             missedPercentage: 33.33,
-            mostPickedWrongOption: { id: "C", count: 1 },
+            mostPickedWrongOption: { text: "Third option", count: 1 },
             wrongOptionBeatsRight: false,
         });
     });

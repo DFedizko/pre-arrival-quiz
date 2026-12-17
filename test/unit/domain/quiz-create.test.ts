@@ -17,6 +17,22 @@ const build = (candidates: typeof HARBOR_LOFTS_QUESTIONS) =>
 
 const ids = (quiz: Quiz) => quiz.questions.map((question) => question.id);
 
+const correctTexts = (quiz: Quiz) =>
+    quiz.questions.map((question) =>
+        question.options.filter(({ id }) => question.correctOptionIds.has(id)).map(({ text }) => text),
+    );
+
+const firstCorrectPosition = (question: Quiz["questions"][number]) =>
+    question.options.findIndex(({ id }) => question.correctOptionIds.has(id));
+
+const idsOf = (quiz: Quiz, questionId: string, texts: readonly string[]) =>
+    quiz.questions
+        .find(({ id }) => id === questionId)
+        ?.options.filter(({ text }) => texts.includes(text))
+        .map(({ id }) => id) ?? [];
+
+const ANSWER_FIRST = HARBOR_LOFTS_QUESTIONS.map((candidate) => ({ ...candidate, correctOptionIds: ["A"] }));
+
 const withRisks = (risks: readonly QuestionRisk[]) =>
     HARBOR_LOFTS_QUESTIONS.map((candidate, index) => ({ ...candidate, risk: risks[index] ?? candidate.risk }));
 
@@ -119,11 +135,44 @@ describe("Quiz.create", () => {
         expect(() => build(replaceAt(0, broken as unknown as typeof MADE_UP))).toThrow(TypeError);
     });
 
+    it("keeps every right answer on the option text the model marked right", () => {
+        const { quiz } = build(HARBOR_LOFTS_QUESTIONS);
+
+        expect(correctTexts(quiz)).toEqual([
+            ["First option"],
+            ["First option"],
+            ["First option", "Third option"],
+            ["First option"],
+            ["First option"],
+            ["Second option", "Fourth option"],
+        ]);
+    });
+
+    it("labels the options A to D in the order they are shown", () => {
+        const { quiz } = build(HARBOR_LOFTS_QUESTIONS);
+
+        expect(quiz.questions.map((question) => question.options.map(({ id }) => id))).toEqual(
+            Array.from({ length: 6 }, () => ["A", "B", "C", "D"]),
+        );
+    });
+
+    it("spreads right answers the model always wrote first over several positions", () => {
+        const { quiz } = build(ANSWER_FIRST);
+
+        expect(new Set(quiz.questions.map(firstCorrectPosition)).size).toBeGreaterThanOrEqual(2);
+    });
+
+    it("shows the same option order when the same candidates are built twice", () => {
+        const [first, second] = [build(HARBOR_LOFTS_QUESTIONS), build(HARBOR_LOFTS_QUESTIONS)];
+
+        expect(first.quiz.questions).toEqual(second.quiz.questions);
+    });
+
     it("gives a quiz that scores answers end to end", () => {
         const { quiz } = build(HARBOR_LOFTS_QUESTIONS);
         const answers = new Map([
-            ["q1", ["A"]],
-            ["q3", ["A"]],
+            ["q1", idsOf(quiz, "q1", ["First option"])],
+            ["q3", idsOf(quiz, "q3", ["First option"])],
         ]);
         const handValue = (4 * 1 + 2 * 1.21) / (1 + 1.1 + 1.21 + 1.331 + 1.4641 + 1.61051);
         expect(handValue).toBeCloseTo(0.8321, 4);

@@ -26,4 +26,8 @@ describe("generate-quiz prompt", () => {
     it("asks for a low, medium or high risk tag on every question", () => {
         expect(GENERATE_QUIZ_INSTRUCTIONS).toMatch(/risk.*"low".*"medium".*"high"/s);
     });
+
+    it("asks to vary the position of the correct options", () => {
+        expect(GENERATE_QUIZ_INSTRUCTIONS).toContain("Vary where the correct options sit");
+    });
 });

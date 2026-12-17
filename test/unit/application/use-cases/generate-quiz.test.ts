@@ -19,6 +19,10 @@ import { StubQuizGenerator } from "../../../__stubs__/quiz-generator.stub.ts";
 
 const BUILDING = { id: "harbor-lofts", name: "Harbor Lofts", houseRulesUrl: "https://example.test/harbor.md" };
 
+const SHUFFLED_FIRST_OPTIONS = expect.arrayContaining(
+    (HARBOR_LOFTS_QUESTIONS[0]?.options ?? []).map(({ text }) => expect.objectContaining({ text })),
+);
+
 const GENERATING_MODEL = "stub/generator";
 
 const MADE_UP = generatedQuestion({ text: "When is check-out?", sourceQuote: "Check-out is possible until 2:00 PM." });
@@ -107,7 +111,7 @@ describe("GenerateQuiz", () => {
         expect(output.questions[5]).toEqual({
             id: "q1",
             text: HARBOR_LOFTS_QUESTIONS[0]?.text,
-            options: HARBOR_LOFTS_QUESTIONS[0]?.options,
+            options: SHUFFLED_FIRST_OPTIONS,
             risk: "high",
         });
     });

@@ -1,9 +1,5 @@
 import { PINE_COURT_QUESTIONS } from "../../../../../__fixtures__/generated-quizzes.fixture.ts";
-
-export type AnswerBody = {
-    readonly questionId: string;
-    readonly optionIds: readonly string[];
-};
+import { type AnswerBody, toShownAnswers } from "../../../../../__fixtures__/shown-answers.fixture.ts";
 
 export const PINE_COURT_CORRECT: readonly AnswerBody[] = PINE_COURT_QUESTIONS.map(({ correctOptionIds }, index) => ({
     questionId: `q${index + 1}`,
@@ -27,8 +23,11 @@ export const postAttempt = (url: string, buildingId: string, guestReference: str
 
 export const getAttempt = (url: string, attemptId: string) => fetch(`${url}/attempts/${attemptId}`);
 
-export const postSubmit = (url: string, attemptId: string, answers: readonly AnswerBody[]) =>
-    sendJson(`${url}/attempts/${attemptId}/submit`, { answers });
+export const postSubmit = async (url: string, attemptId: string, answers: readonly AnswerBody[]) => {
+    const { questions } = await (await getAttempt(url, attemptId)).json();
+    const shown = toShownAnswers(PINE_COURT_QUESTIONS, questions ?? [], answers);
+    return sendJson(`${url}/attempts/${attemptId}/submit`, { answers: shown });
+};
 
 export const postRetake = (url: string, attemptId: string) => sendJson(`${url}/attempts/${attemptId}/retake`);
 
