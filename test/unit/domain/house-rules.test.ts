@@ -77,4 +77,25 @@ describe("HouseRules", () => {
             expect(rules.supports(`**${quote.slice(0, HouseRules.MIN_QUOTE_LENGTH - 1)}** `)).toBe(false);
         });
     });
+
+    describe("quotesOverlap", () => {
+        it.each([
+            ["the same quote", "Quiet hours are 10:00 PM to 8:00 AM.", "Quiet hours are 10:00 PM to 8:00 AM."],
+            ["the same quote with other emphasis and case", "Quiet hours are **10:00 PM**", "quiet hours are 10:00 pm"],
+            ["a quote inside the other", "Quiet hours are 10:00 PM to 8:00 AM every day.", "are 10:00 PM to 8:00 AM"],
+            ["the other inside a quote", "are 10:00 PM to 8:00 AM", "Quiet hours are 10:00 PM to 8:00 AM."],
+        ])("finds %s", (_case, first, second) => {
+            expect(HouseRules.quotesOverlap(first, second)).toBe(true);
+        });
+
+        it("does not match a fragment too short to name a rule", () => {
+            expect(HouseRules.quotesOverlap("8:00 AM", "Quiet hours are 10:00 PM to 8:00 AM.")).toBe(false);
+        });
+
+        it("does not match quotes about different rules", () => {
+            expect(HouseRules.quotesOverlap("Check-in opens at 4:00 PM.", "Quiet hours are 10:00 PM to 8:00 AM.")).toBe(
+                false,
+            );
+        });
+    });
 });
