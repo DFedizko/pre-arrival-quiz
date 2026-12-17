@@ -3,6 +3,7 @@ import type { HouseRules } from "../../domain/house-rules.ts";
 import type { QuestionOption } from "../../domain/question.ts";
 import type { QuestionRisk } from "../../domain/question-risk.ts";
 import { Quiz } from "../../domain/quiz.ts";
+import type { QuizStrategy } from "../../domain/quiz-strategy.ts";
 import { HouseRulesUnavailableError } from "../errors/house-rules-unavailable-error.ts";
 import { QuestionJudgingFailedError } from "../errors/question-judging-failed-error.ts";
 import { QuizGenerationFailedError } from "../errors/quiz-generation-failed-error.ts";
@@ -30,6 +31,7 @@ export type GenerateQuizOutput = {
     readonly houseRulesHash: string;
     readonly generatedBy: string;
     readonly judgedBy: string;
+    readonly strategy: QuizStrategy;
     readonly questions: readonly QuizQuestionOutput[];
 };
 
@@ -73,6 +75,7 @@ export class GenerateQuiz {
         houseRulesHash,
         generatedBy,
         judgedBy,
+        strategy,
         questions,
     }: Quiz): GenerateQuizOutput {
         return {
@@ -81,6 +84,7 @@ export class GenerateQuiz {
             houseRulesHash,
             generatedBy,
             judgedBy,
+            strategy,
             questions: questions.map(({ id, text, options, risk }) => ({ id, text, options, risk })),
         };
     }

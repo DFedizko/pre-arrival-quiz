@@ -6,6 +6,8 @@ import { QuizUnavailableError } from "../../application/errors/quiz-unavailable-
 import { AttemptLimitReachedError } from "../../domain/errors/attempt-limit-reached-error.ts";
 import { AttemptNotSubmittedError } from "../../domain/errors/attempt-not-submitted-error.ts";
 import { DomainError } from "../../domain/errors/domain-error.ts";
+import { NoCommonMistakesError } from "../../domain/errors/no-common-mistakes-error.ts";
+import { NotEnoughFirstAttemptsError } from "../../domain/errors/not-enough-first-attempts-error.ts";
 import { NothingToRetakeError } from "../../domain/errors/nothing-to-retake-error.ts";
 import { HTTP_STATUS } from "./http-status.ts";
 
@@ -18,6 +20,8 @@ const CONFLICT_ERRORS = [
     AttemptNotSubmittedError,
     AttemptLimitReachedError,
     NothingToRetakeError,
+    NotEnoughFirstAttemptsError,
+    NoCommonMistakesError,
 ];
 
 const isOneOf = (error: Error, errorClasses: readonly (abstract new (...args: never[]) => Error)[]) =>
@@ -30,13 +34,22 @@ const statusOf = (error: FastifyError): number => {
     return error.statusCode ?? HTTP_STATUS.INTERNAL_SERVER_ERROR;
 };
 
+const describeError = (error: FastifyError) => {
+    if (error instanceof NotEnoughFirstAttemptsError) {
+        const { name: reason, message, firstAttempts, minimum } = error;
+        return { error: message, reason, firstAttempts, minimum };
+    }
+    if (error instanceof NoCommonMistakesError) return { error: error.message, reason: error.name };
+    return { error: error.message };
+};
+
 export const handleHttpError = (error: FastifyError, request: FastifyRequest, reply: FastifyReply) => {
     if (error instanceof QuizUnavailableError) {
         request.log.warn(error);
         return reply.code(HTTP_STATUS.SERVICE_UNAVAILABLE).send({ error: QUIZ_UNAVAILABLE_MESSAGE });
     }
     const statusCode = statusOf(error);
-    if (statusCode < HTTP_STATUS.INTERNAL_SERVER_ERROR) return reply.code(statusCode).send({ error: error.message });
+    if (statusCode < HTTP_STATUS.INTERNAL_SERVER_ERROR) return reply.code(statusCode).send(describeError(error));
     request.log.error(error);
     return reply.code(HTTP_STATUS.INTERNAL_SERVER_ERROR).send({ error: INTERNAL_ERROR_MESSAGE });
 };

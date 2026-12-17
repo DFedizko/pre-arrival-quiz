@@ -72,6 +72,15 @@ describe("GenerateQuiz", () => {
         expect(output).toMatchObject({ buildingId: BUILDING.id, version: 1, houseRulesHash: HOUSE_RULES.contentHash });
     });
 
+    it("generates and returns a full house-rules quiz", async () => {
+        const { useCase, repository } = arrange();
+
+        const output = await execute(useCase);
+
+        expect(repository.saved[0]?.strategy).toBe("full");
+        expect(output.strategy).toBe("full");
+    });
+
     it("records the models that generated and judged the quiz", async () => {
         const { useCase, repository } = arrange();
 

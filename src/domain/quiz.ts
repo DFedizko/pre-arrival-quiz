@@ -1,9 +1,11 @@
 import { DomainError } from "./errors/domain-error.ts";
 import { FinalScore, type WeightedScore } from "./final-score.ts";
-import type { HouseRules } from "./house-rules.ts";
 import { NotEnoughQuestionsError, type RejectedCandidate } from "./errors/not-enough-questions-error.ts";
+import { HouseRules } from "./house-rules.ts";
+import type { MissedRule } from "./past-mistakes.ts";
 import { Question, type QuestionProps } from "./question.ts";
 import { RISKS_LOW_TO_HIGH } from "./question-risk.ts";
+import { QUIZ_STRATEGIES, QuizStrategy } from "./quiz-strategy.ts";
 import { QuizWeights } from "./quiz-weights.ts";
 
 export type QuizProps = {
@@ -13,6 +15,7 @@ export type QuizProps = {
     readonly generatedBy: string;
     readonly judgedBy: string;
     readonly questions: readonly Question[];
+    readonly strategy?: QuizStrategy;
 };
 
 export type QuizReference = {
@@ -31,11 +34,22 @@ export type QuizCandidates = {
     readonly generatedBy: string;
     readonly judgedBy: string;
     readonly candidates: readonly QuestionCandidate[];
+    readonly strategy?: QuizStrategy;
 };
 
 export type QuizCreation = {
     readonly quiz: Quiz;
     readonly rejected: readonly RejectedCandidate[];
+};
+
+export type RuleCoverage = MissedRule & {
+    readonly covered: boolean;
+};
+
+export type RulesCoverage = {
+    readonly covered: number;
+    readonly total: number;
+    readonly rules: readonly RuleCoverage[];
 };
 
 export class Quiz {
@@ -50,6 +64,7 @@ export class Quiz {
     readonly generatedBy: string;
     readonly judgedBy: string;
     readonly questions: readonly Question[];
+    readonly strategy: QuizStrategy;
     readonly weights: readonly number[];
 
     constructor(props: QuizProps) {
@@ -59,11 +74,13 @@ export class Quiz {
         this.generatedBy = props.generatedBy;
         this.judgedBy = props.judgedBy;
         this.questions = Object.freeze([...props.questions]);
+        this.strategy = props.strategy ?? QuizStrategy.FULL;
         this.assertNotBlank(this.buildingId, "building id");
         this.assertNotBlank(this.houseRulesHash, "house-rules hash");
         this.assertNotBlank(this.generatedBy, "generating model");
         this.assertNotBlank(this.judgedBy, "judging model");
         this.assertPositiveVersion();
+        this.assertKnownStrategy();
         this.assertQuestionCount();
         this.assertUniqueQuestionIds();
         this.weights = Object.freeze(QuizWeights.forQuestionCount(this.questions.length));
@@ -106,6 +123,15 @@ export class Quiz {
         return FinalScore.create(this.questions.map((question, index) => this.weighAnswer(answers, question, index)));
     }
 
+    coverageOf(missedRules: readonly MissedRule[]): RulesCoverage {
+        const rules = missedRules.map((rule) => ({ ...rule, covered: this.asksAbout(rule) }));
+        return { covered: rules.filter(({ covered }) => covered).length, total: rules.length, rules };
+    }
+
+    private asksAbout({ sourceQuote }: MissedRule): boolean {
+        return this.questions.some((question) => HouseRules.quotesOverlap(question.sourceQuote, sourceQuote));
+    }
+
     private assertNotBlank(value: string, field: string): void {
         if (value.trim().length === 0) {
             throw new DomainError(`A quiz ${field} must not be empty`);
@@ -115,6 +141,12 @@ export class Quiz {
     private assertPositiveVersion(): void {
         if (!Number.isInteger(this.version) || this.version < Quiz.FIRST_VERSION) {
             throw new DomainError(`A quiz version is a positive integer, got ${this.version}`);
+        }
+    }
+
+    private assertKnownStrategy(): void {
+        if (!QUIZ_STRATEGIES.includes(this.strategy)) {
+            throw new DomainError(`Unknown quiz strategy: ${this.strategy}`);
         }
     }
 

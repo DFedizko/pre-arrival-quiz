@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { QuizGeneratorAiSdkAdapter } from "../../../../src/adapters/llm/quiz-generator-ai-sdk-adapter.ts";
 import { QuizGenerationFailedError } from "../../../../src/application/errors/quiz-generation-failed-error.ts";
 import { HouseRules } from "../../../../src/domain/house-rules.ts";
+import { DEPOSIT_FOCUS, QUIET_HOURS_FOCUS } from "../../../__fixtures__/focus-rules.fixture.ts";
 import { PINE_COURT_QUESTIONS } from "../../../__fixtures__/generated-quizzes.fixture.ts";
 import { SpanRecorder, tracedMetadata } from "../__fixtures__/span-recorder.fixture.ts";
 import { answeringModel, failingModel, hangingModel } from "./__stubs__/quiz-models.stub.ts";
@@ -163,5 +164,37 @@ describe("QuizGeneratorAiSdkAdapter", () => {
                 ...[0, 1].map((hop) => expect.objectContaining(tracedMetadata(HOUSE_RULES, hop))),
             ]),
         );
+    });
+
+    it("sends the focus rules inside past_mistakes tags when given a focus", async () => {
+        const model = answeringModel("first", VALID_QUIZ);
+
+        await new QuizGeneratorAiSdkAdapter([model]).generate(HOUSE_RULES, [QUIET_HOURS_FOCUS, DEPOSIT_FOCUS]);
+
+        const prompt = JSON.stringify(model.doGenerateCalls[0]?.prompt);
+        expect(prompt).toContain("<past_mistakes>");
+        expect(prompt).toContain(DEPOSIT_FOCUS.text);
+        expect(prompt).toContain("<house_rules>");
+    });
+
+    it("sends no past_mistakes tags without a focus", async () => {
+        const model = answeringModel("first", VALID_QUIZ);
+
+        await new QuizGeneratorAiSdkAdapter([model]).generate(HOUSE_RULES);
+
+        expect(JSON.stringify(model.doGenerateCalls[0]?.prompt)).not.toContain("past_mistakes");
+    });
+
+    it("traces a generation with a focus as generate-quiz-past-mistakes", async () => {
+        recorder.start();
+
+        await new QuizGeneratorAiSdkAdapter([answeringModel("first", VALID_QUIZ)]).generate(HOUSE_RULES, [
+            QUIET_HOURS_FOCUS,
+        ]);
+
+        const agentNames = recorder.attributes.map((attributes) => attributes["gen_ai.agent.name"]);
+        expect(QuizGeneratorAiSdkAdapter.PAST_MISTAKES_FUNCTION_ID).toBe("generate-quiz-past-mistakes");
+        expect(agentNames).toContain(QuizGeneratorAiSdkAdapter.PAST_MISTAKES_FUNCTION_ID);
+        expect(agentNames).not.toContain(QuizGeneratorAiSdkAdapter.FUNCTION_ID);
     });
 });

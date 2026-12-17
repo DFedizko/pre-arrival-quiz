@@ -1,5 +1,6 @@
 import { FinalScore } from "../../domain/final-score.ts";
 import type { QuestionRisk } from "../../domain/question-risk.ts";
+import type { QuizStrategy } from "../../domain/quiz-strategy.ts";
 import type { BuildingCatalog } from "../ports/building-catalog.ts";
 import type { MostMissedReportQuery, OptionPicks, QuestionMissStats } from "../ports/most-missed-report-query.ts";
 import type { QuizRepository } from "../ports/quiz-repository.ts";
@@ -23,6 +24,7 @@ export type MostMissedQuestionOutput = {
 export type GetMostMissedReportOutput = {
     readonly buildingId: string;
     readonly quizVersion: number | null;
+    readonly quizStrategy: QuizStrategy | null;
     readonly questions: readonly MostMissedQuestionOutput[];
 };
 
@@ -36,9 +38,14 @@ export class GetMostMissedReport {
     async execute({ buildingId }: GetMostMissedReportInput): Promise<GetMostMissedReportOutput> {
         await this.buildings.find(buildingId);
         const quiz = await this.quizzes.findLatest(buildingId);
-        if (!quiz) return { buildingId, quizVersion: null, questions: [] };
+        if (!quiz) return { buildingId, quizVersion: null, quizStrategy: null, questions: [] };
         const stats = await this.report.countFirstAttempts({ buildingId, version: quiz.version });
-        return { buildingId, quizVersion: quiz.version, questions: stats.map((row) => this.toOutput(row)) };
+        return {
+            buildingId,
+            quizVersion: quiz.version,
+            quizStrategy: quiz.strategy,
+            questions: stats.map((row) => this.toOutput(row)),
+        };
     }
 
     private toOutput({ mostPickedRightCount, ...stats }: QuestionMissStats): MostMissedQuestionOutput {

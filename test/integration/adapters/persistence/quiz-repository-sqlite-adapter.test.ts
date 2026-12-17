@@ -8,6 +8,7 @@ import { QuizRepositorySqliteAdapter } from "../../../../src/adapters/persistenc
 import { QuizVersionAlreadySavedError } from "../../../../src/application/errors/quiz-version-already-saved-error.ts";
 import { Question } from "../../../../src/domain/question.ts";
 import { Quiz } from "../../../../src/domain/quiz.ts";
+import type { QuizStrategy } from "../../../../src/domain/quiz-strategy.ts";
 import { HARBOR_LOFTS_QUESTIONS } from "../../../__fixtures__/generated-quizzes.fixture.ts";
 
 const IN_MEMORY = ":memory:";
@@ -34,8 +35,9 @@ const PARKING_QUESTION = new Question({
     risk: "high",
 });
 
-const buildQuiz = (buildingId: string, version = 1, houseRulesHash = "a".repeat(64)) =>
+const buildQuiz = (buildingId: string, version = 1, houseRulesHash = "a".repeat(64), strategy?: QuizStrategy) =>
     new Quiz({
+        strategy,
         buildingId,
         version,
         houseRulesHash,
@@ -83,6 +85,7 @@ const toPlainQuiz = (quiz: Quiz | undefined) =>
         houseRulesHash: quiz.houseRulesHash,
         generatedBy: quiz.generatedBy,
         judgedBy: quiz.judgedBy,
+        strategy: quiz.strategy,
         weights: quiz.weights,
         questions: quiz.questions.map(toPlainQuestion),
     };
@@ -102,6 +105,18 @@ describe("QuizRepositorySqliteAdapter", () => {
 
         expect(found).toBeInstanceOf(Quiz);
         expect(toPlainQuiz(found)).toEqual(toPlainQuiz(quiz));
+    });
+
+    it("keeps the strategy a quiz was generated with", async () => {
+        const repository = openRepository();
+        await repository.save(buildQuiz("harbor-lofts", 1));
+        await repository.save(buildQuiz("harbor-lofts", 2, "a".repeat(64), "past-mistakes"));
+
+        const first = await repository.find({ buildingId: "harbor-lofts", version: 1 });
+        const latest = await repository.findLatest("harbor-lofts");
+
+        expect(first?.strategy).toBe("full");
+        expect(latest?.strategy).toBe("past-mistakes");
     });
 
     it("finds the highest version of the building", async () => {

@@ -37,7 +37,7 @@ describe("GetMostMissedReport", () => {
         const report = await useCase.execute({ buildingId: BUILDING.id });
 
         expect(query.received).toEqual([{ buildingId: BUILDING.id, version: 2 }]);
-        expect(report).toMatchObject({ buildingId: BUILDING.id, quizVersion: 2 });
+        expect(report).toMatchObject({ buildingId: BUILDING.id, quizVersion: 2, quizStrategy: "full" });
         expect(report.questions.map(({ id, missedPercentage }) => [id, missedPercentage])).toEqual([
             ["q2", 66.67],
             ["q1", 0],
@@ -74,7 +74,7 @@ describe("GetMostMissedReport", () => {
 
         const report = await useCase.execute({ buildingId: BUILDING.id });
 
-        expect(report).toEqual({ buildingId: BUILDING.id, quizVersion: null, questions: [] });
+        expect(report).toEqual({ buildingId: BUILDING.id, quizVersion: null, quizStrategy: null, questions: [] });
         expect(query.received).toEqual([]);
     });
 

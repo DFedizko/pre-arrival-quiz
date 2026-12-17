@@ -32,6 +32,13 @@ export class HouseRules {
         );
     }
 
+    static quotesOverlap(first: string, second: string): boolean {
+        const [shorter, longer] = [HouseRules.normalize(first), HouseRules.normalize(second)].toSorted(
+            (one, other) => one.length - other.length,
+        );
+        return shorter.length >= HouseRules.MIN_QUOTE_LENGTH && longer.includes(shorter);
+    }
+
     private static normalize(text: string): string {
         return text
             .replaceAll(HouseRules.MARKDOWN_EMPHASIS, "")
