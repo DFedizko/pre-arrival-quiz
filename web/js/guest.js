@@ -1,13 +1,16 @@
 import * as api from "./api.js";
 import { byId, el, show, showAlert, withBusy } from "./dom.js";
-import { collectAnswers, countAnswered, markUnanswered, renderQuestions } from "./guest-quiz.js";
+import { clearDraft, loadDraft, saveDraft } from "./guest-draft.js";
+import { collectAnswers, countAnswered, markUnanswered, renderQuestions, restoreAnswers } from "./guest-quiz.js";
 import { renderResult } from "./guest-result.js";
-import { describeError } from "./messages.js";
+import { describeError, describeSendError, isAlreadySubmitted } from "./messages.js";
 
 const ATTEMPT_PARAM = "attempt";
 const STORAGE_KEY = "pre-arrival-quiz.attempt";
 const DEFAULT_TITLE = "House rules";
 const ATTEMPT_NOT_FOUND = "We couldn't find that quiz any more. Start again with your booking reference.";
+const DRAFT_RESTORED = "We restored the answers you had already marked.";
+const NOT_FOUND = 404;
 
 const views = { start: byId("start-view"), quiz: byId("quiz-view"), result: byId("result-view") };
 const state = { attempt: null, buildings: [] };
@@ -43,6 +46,16 @@ const updateAnsweredCount = () => {
     if (countAnswered(answers) === questions.length) showAlert(byId("quiz-alert"), null);
 };
 
+const restoreDraft = (attempt) => {
+    const draft = loadDraft(localStorage, attempt.attemptId, attempt.questions);
+    restoreAnswers(byId("quiz-form"), draft);
+    showAlert(byId("draft-notice"), draft.length > 0 ? DRAFT_RESTORED : null);
+};
+
+const keepDraft = () => {
+    saveDraft(localStorage, state.attempt.attemptId, collectAnswers(byId("quiz-form"), state.attempt.questions));
+};
+
 const clearMarkOn = (event) => {
     event.target.closest(".question")?.classList.remove("question--unanswered");
 };
@@ -65,6 +78,7 @@ const openQuiz = (attempt) => {
         attempt.attemptNumber > 1 ? "Missed questions, once more" : "How this building works";
     byId("quiz-lead").textContent = describeQuiz(attempt);
     renderQuestions(byId("question-list"), attempt.questions);
+    restoreDraft(attempt);
     showAlert(byId("quiz-alert"), null);
     updateAnsweredCount();
     showView("quiz");
@@ -73,6 +87,7 @@ const openQuiz = (attempt) => {
 
 const openResult = (attempt) => {
     state.attempt = attempt;
+    clearDraft(localStorage, attempt.attemptId);
     rememberAttempt(attempt.attemptId);
     setBuildingName(attempt.buildingId);
     renderResult(byId("result-content"), attempt, { onRetake: retake, onRestart: restart });
@@ -147,14 +162,28 @@ const sendAnswers = async (event) => {
         pointTo(unanswered);
         return;
     }
-    await withBusy(byId("send-button"), async () => {
-        try {
-            await api.submitAttempt(state.attempt.attemptId, answers);
-            openResult(await api.getAttempt(state.attempt.attemptId));
-        } catch (error) {
-            showAlert(byId("quiz-alert"), describeError(error));
-        }
-    });
+    await withBusy(byId("send-button"), () => deliverAnswers(state.attempt.attemptId, answers));
+};
+
+const deliverAnswers = async (attemptId, answers) => {
+    try {
+        const notice = await submitOrRecover(attemptId, answers);
+        openResult(await api.getAttempt(attemptId));
+        showAlert(byId("result-alert"), notice);
+    } catch (error) {
+        saveDraft(localStorage, attemptId, answers);
+        showAlert(byId("quiz-alert"), describeSendError(error));
+    }
+};
+
+const submitOrRecover = async (attemptId, answers) => {
+    try {
+        await api.submitAttempt(attemptId, answers);
+        return null;
+    } catch (error) {
+        if (isAlreadySubmitted(error)) return describeError(error);
+        throw error;
+    }
 };
 
 const renderBuildingOption = (building, index) =>
@@ -179,6 +208,7 @@ const resume = async () => {
     try {
         openAttempt(await api.getAttempt(attemptId));
     } catch (error) {
+        if (error.status === NOT_FOUND) clearDraft(localStorage, attemptId);
         rememberAttempt(null);
         showAlert(byId("start-alert"), describeError(error, ATTEMPT_NOT_FOUND));
     }
@@ -186,6 +216,7 @@ const resume = async () => {
 
 byId("start-form").addEventListener("submit", startQuiz);
 byId("quiz-form").addEventListener("submit", sendAnswers);
+byId("quiz-form").addEventListener("change", keepDraft);
 byId("quiz-form").addEventListener("change", updateAnsweredCount);
 byId("quiz-form").addEventListener("change", clearMarkOn);
 await loadBuildings();

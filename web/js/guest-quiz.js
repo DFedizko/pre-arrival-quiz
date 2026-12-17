@@ -54,3 +54,14 @@ export const markUnanswered = (form, answers) => {
     const missing = answers.find(({ optionIds }) => optionIds.length === 0);
     return missing ? questionOf(form, missing.questionId) : null;
 };
+
+const checkOption = (form, questionId, optionId) => {
+    const input = form.querySelector(`input[name="${CSS.escape(questionId)}"][value="${CSS.escape(optionId)}"]`);
+    if (input) input.checked = true;
+};
+
+export const restoreAnswers = (form, answers) => {
+    answers.forEach(({ questionId, optionIds }) =>
+        optionIds.forEach((optionId) => checkOption(form, questionId, optionId)),
+    );
+};
