@@ -6,6 +6,13 @@ export type QuizGeneration = {
     readonly quiz: GeneratedQuiz;
 };
 
+export type FocusRule = {
+    readonly text: string;
+    readonly sourceQuote: string;
+    readonly missedPercentage: number;
+    readonly mostPickedWrongOption: string | null;
+};
+
 export interface QuizGenerator {
-    generate(houseRules: HouseRules): Promise<QuizGeneration>;
+    generate(houseRules: HouseRules, focus?: readonly FocusRule[]): Promise<QuizGeneration>;
 }
