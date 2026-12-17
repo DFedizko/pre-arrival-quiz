@@ -4,12 +4,12 @@ import { GetAttempt } from "../../../../src/application/use-cases/get-attempt.ts
 import { StartAttempt } from "../../../../src/application/use-cases/start-attempt.ts";
 import { StartRetake } from "../../../../src/application/use-cases/start-retake.ts";
 import { SubmitAttempt } from "../../../../src/application/use-cases/submit-attempt.ts";
-import { arrangeAttempts, BUILDING, GUEST, TWO_MISSED } from "./__fixtures__/attempt-use-cases.fixture.ts";
+import { arrangeAttempts, BUILDING, GUEST, shownOnQuiz, TWO_MISSED } from "./__fixtures__/attempt-use-cases.fixture.ts";
 
-const RETAKE_ALL_RIGHT = [
+const RETAKE_ALL_RIGHT = shownOnQuiz([
     { questionId: "q1", optionIds: ["A"] },
     { questionId: "q3", optionIds: ["A", "C"] },
-];
+]);
 
 const arrange = () => {
     const { generateQuiz, quizzes, attempts, now } = arrangeAttempts();

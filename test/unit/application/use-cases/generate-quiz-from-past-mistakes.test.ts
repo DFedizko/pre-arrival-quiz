@@ -47,6 +47,10 @@ const missed = (
 
 const TWO_OF_FIVE_MISS_QUIET_HOURS = [missed(QUIET_HOURS, 2), missed(CHECK_IN, 1), missed(GARAGE, 0)];
 
+const SHUFFLED_FIRST_OPTIONS = expect.arrayContaining(
+    (HARBOR_LOFTS_QUESTIONS[0]?.options ?? []).map(({ text }) => expect.objectContaining({ text })),
+);
+
 const GENERATION: QuizGeneration = { modelName: "stub/generator", quiz: { questions: HARBOR_LOFTS_QUESTIONS } };
 
 const WITHOUT_GLASS: QuizGeneration = {
@@ -147,7 +151,7 @@ describe("GenerateQuizFromPastMistakes", () => {
         expect(output.questions[0]).toEqual({
             id: "q1",
             text: HARBOR_LOFTS_QUESTIONS[0]?.text,
-            options: HARBOR_LOFTS_QUESTIONS[0]?.options,
+            options: SHUFFLED_FIRST_OPTIONS,
             risk: "low",
         });
     });

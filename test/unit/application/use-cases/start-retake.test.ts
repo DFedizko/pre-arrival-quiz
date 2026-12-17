@@ -6,12 +6,20 @@ import { Attempt } from "../../../../src/domain/attempt.ts";
 import { AttemptLimitReachedError } from "../../../../src/domain/errors/attempt-limit-reached-error.ts";
 import { AttemptNotSubmittedError } from "../../../../src/domain/errors/attempt-not-submitted-error.ts";
 import { NothingToRetakeError } from "../../../../src/domain/errors/nothing-to-retake-error.ts";
-import { ALL_RIGHT, arrangeAttempts, GUEST, NOW, QUIZ, TWO_MISSED } from "./__fixtures__/attempt-use-cases.fixture.ts";
+import {
+    ALL_RIGHT,
+    arrangeAttempts,
+    GUEST,
+    NOW,
+    QUIZ,
+    shownOnQuiz,
+    TWO_MISSED,
+} from "./__fixtures__/attempt-use-cases.fixture.ts";
 
-const MISS_Q1_AGAIN = [
+const MISS_Q1_AGAIN = shownOnQuiz([
     { questionId: "q1", optionIds: ["B"] },
     { questionId: "q3", optionIds: ["A", "C"] },
-];
+]);
 
 const arrange = async () => {
     const { quizzes, attempts, now } = arrangeAttempts();
@@ -67,7 +75,10 @@ describe("StartRetake", () => {
         const second = await useCase.execute({ attemptId: first.id });
         await submit.execute({ attemptId: second.attemptId, answers: MISS_Q1_AGAIN });
         const third = await useCase.execute({ attemptId: first.id });
-        await submit.execute({ attemptId: third.attemptId, answers: [{ questionId: "q1", optionIds: ["B"] }] });
+        await submit.execute({
+            attemptId: third.attemptId,
+            answers: shownOnQuiz([{ questionId: "q1", optionIds: ["B"] }]),
+        });
 
         await expect(useCase.execute({ attemptId: third.attemptId })).rejects.toThrow(AttemptLimitReachedError);
     });
