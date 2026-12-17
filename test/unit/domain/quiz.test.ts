@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DomainError } from "../../../src/domain/errors/domain-error.ts";
 import { Quiz, type QuizProps } from "../../../src/domain/quiz.ts";
+import { QuizStrategy } from "../../../src/domain/quiz-strategy.ts";
 import { buildQuestion, buildQuestions } from "./__fixtures__/questions.fixture.ts";
 
 const BUILDING_ID = "harbor-lofts";
@@ -90,6 +91,20 @@ describe("Quiz", () => {
 
         it.each(["", "  "])("rejects an empty judging model %j", (judgedBy) => {
             expect(() => createQuiz({ judgedBy })).toThrow(DomainError);
+        });
+
+        it("is a full house-rules quiz unless told otherwise", () => {
+            expect(createQuiz().strategy).toBe(QuizStrategy.FULL);
+        });
+
+        it("keeps the past-mistakes strategy", () => {
+            expect(createQuiz({ strategy: QuizStrategy.PAST_MISTAKES }).strategy).toBe("past-mistakes");
+        });
+
+        it("rejects an unknown strategy", () => {
+            const strategy = "by-risk" as QuizStrategy;
+
+            expect(() => createQuiz({ strategy })).toThrow(DomainError);
         });
     });
 

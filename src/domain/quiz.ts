@@ -4,6 +4,7 @@ import type { HouseRules } from "./house-rules.ts";
 import { NotEnoughQuestionsError, type RejectedCandidate } from "./errors/not-enough-questions-error.ts";
 import { Question, type QuestionProps } from "./question.ts";
 import { RISKS_LOW_TO_HIGH } from "./question-risk.ts";
+import { QUIZ_STRATEGIES, QuizStrategy } from "./quiz-strategy.ts";
 import { QuizWeights } from "./quiz-weights.ts";
 
 export type QuizProps = {
@@ -13,6 +14,7 @@ export type QuizProps = {
     readonly generatedBy: string;
     readonly judgedBy: string;
     readonly questions: readonly Question[];
+    readonly strategy?: QuizStrategy;
 };
 
 export type QuizReference = {
@@ -31,6 +33,7 @@ export type QuizCandidates = {
     readonly generatedBy: string;
     readonly judgedBy: string;
     readonly candidates: readonly QuestionCandidate[];
+    readonly strategy?: QuizStrategy;
 };
 
 export type QuizCreation = {
@@ -50,6 +53,7 @@ export class Quiz {
     readonly generatedBy: string;
     readonly judgedBy: string;
     readonly questions: readonly Question[];
+    readonly strategy: QuizStrategy;
     readonly weights: readonly number[];
 
     constructor(props: QuizProps) {
@@ -59,11 +63,13 @@ export class Quiz {
         this.generatedBy = props.generatedBy;
         this.judgedBy = props.judgedBy;
         this.questions = Object.freeze([...props.questions]);
+        this.strategy = props.strategy ?? QuizStrategy.FULL;
         this.assertNotBlank(this.buildingId, "building id");
         this.assertNotBlank(this.houseRulesHash, "house-rules hash");
         this.assertNotBlank(this.generatedBy, "generating model");
         this.assertNotBlank(this.judgedBy, "judging model");
         this.assertPositiveVersion();
+        this.assertKnownStrategy();
         this.assertQuestionCount();
         this.assertUniqueQuestionIds();
         this.weights = Object.freeze(QuizWeights.forQuestionCount(this.questions.length));
@@ -115,6 +121,12 @@ export class Quiz {
     private assertPositiveVersion(): void {
         if (!Number.isInteger(this.version) || this.version < Quiz.FIRST_VERSION) {
             throw new DomainError(`A quiz version is a positive integer, got ${this.version}`);
+        }
+    }
+
+    private assertKnownStrategy(): void {
+        if (!QUIZ_STRATEGIES.includes(this.strategy)) {
+            throw new DomainError(`Unknown quiz strategy: ${this.strategy}`);
         }
     }
 

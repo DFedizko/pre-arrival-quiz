@@ -31,6 +31,20 @@ describe("Quiz.create", () => {
         expect(rejected).toEqual([]);
     });
 
+    it("builds a full quiz by default and a past-mistakes quiz when asked", () => {
+        const pastMistakes = Quiz.create({
+            buildingId: "sample",
+            version: 3,
+            houseRules: HOUSE_RULES,
+            ...MODELS,
+            candidates: HARBOR_LOFTS_QUESTIONS,
+            strategy: "past-mistakes",
+        }).quiz;
+
+        expect(build(HARBOR_LOFTS_QUESTIONS).quiz.strategy).toBe("full");
+        expect(pastMistakes.strategy).toBe("past-mistakes");
+    });
+
     it("orders the questions from low to high risk, keeping ids and generated order within a risk", () => {
         const candidates = withRisks(["high", "low", "medium", "low", "high", "medium"]);
 
