@@ -1,4 +1,6 @@
-export class NoCommonMistakesError extends Error {
+import { DomainError } from "./domain-error.ts";
+
+export class NoCommonMistakesError extends DomainError {
     override readonly name = "NoCommonMistakesError";
 
     constructor(readonly minimumMissedPercentage: number) {

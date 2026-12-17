@@ -1,7 +1,8 @@
 import { DomainError } from "./errors/domain-error.ts";
 import { FinalScore, type WeightedScore } from "./final-score.ts";
-import type { HouseRules } from "./house-rules.ts";
 import { NotEnoughQuestionsError, type RejectedCandidate } from "./errors/not-enough-questions-error.ts";
+import { HouseRules } from "./house-rules.ts";
+import type { MissedRule } from "./past-mistakes.ts";
 import { Question, type QuestionProps } from "./question.ts";
 import { RISKS_LOW_TO_HIGH } from "./question-risk.ts";
 import { QUIZ_STRATEGIES, QuizStrategy } from "./quiz-strategy.ts";
@@ -39,6 +40,16 @@ export type QuizCandidates = {
 export type QuizCreation = {
     readonly quiz: Quiz;
     readonly rejected: readonly RejectedCandidate[];
+};
+
+export type RuleCoverage = MissedRule & {
+    readonly covered: boolean;
+};
+
+export type RulesCoverage = {
+    readonly covered: number;
+    readonly total: number;
+    readonly rules: readonly RuleCoverage[];
 };
 
 export class Quiz {
@@ -110,6 +121,15 @@ export class Quiz {
     scoreAnswers(answers: QuizAnswers): FinalScore {
         this.assertKnownQuestionIds([...answers.keys()]);
         return FinalScore.create(this.questions.map((question, index) => this.weighAnswer(answers, question, index)));
+    }
+
+    coverageOf(missedRules: readonly MissedRule[]): RulesCoverage {
+        const rules = missedRules.map((rule) => ({ ...rule, covered: this.asksAbout(rule) }));
+        return { covered: rules.filter(({ covered }) => covered).length, total: rules.length, rules };
+    }
+
+    private asksAbout({ sourceQuote }: MissedRule): boolean {
+        return this.questions.some((question) => HouseRules.quotesOverlap(question.sourceQuote, sourceQuote));
     }
 
     private assertNotBlank(value: string, field: string): void {

@@ -2,12 +2,12 @@ import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
 import { AttemptAlreadySubmittedError } from "../../application/errors/attempt-already-submitted-error.ts";
 import { AttemptNotFoundError } from "../../application/errors/attempt-not-found-error.ts";
 import { BuildingNotFoundError } from "../../application/errors/building-not-found-error.ts";
-import { NoCommonMistakesError } from "../../application/errors/no-common-mistakes-error.ts";
-import { NotEnoughFirstAttemptsError } from "../../application/errors/not-enough-first-attempts-error.ts";
 import { QuizUnavailableError } from "../../application/errors/quiz-unavailable-error.ts";
 import { AttemptLimitReachedError } from "../../domain/errors/attempt-limit-reached-error.ts";
 import { AttemptNotSubmittedError } from "../../domain/errors/attempt-not-submitted-error.ts";
 import { DomainError } from "../../domain/errors/domain-error.ts";
+import { NoCommonMistakesError } from "../../domain/errors/no-common-mistakes-error.ts";
+import { NotEnoughFirstAttemptsError } from "../../domain/errors/not-enough-first-attempts-error.ts";
 import { NothingToRetakeError } from "../../domain/errors/nothing-to-retake-error.ts";
 import { HTTP_STATUS } from "./http-status.ts";
 

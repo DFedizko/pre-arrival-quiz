@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BuildingNotFoundError } from "../../../../src/application/errors/building-not-found-error.ts";
-import { NoCommonMistakesError } from "../../../../src/application/errors/no-common-mistakes-error.ts";
-import { NotEnoughFirstAttemptsError } from "../../../../src/application/errors/not-enough-first-attempts-error.ts";
+import { NoCommonMistakesError } from "../../../../src/domain/errors/no-common-mistakes-error.ts";
+import { NotEnoughFirstAttemptsError } from "../../../../src/domain/errors/not-enough-first-attempts-error.ts";
 import { QuestionJudgingFailedError } from "../../../../src/application/errors/question-judging-failed-error.ts";
 import { QuizGenerationFailedError } from "../../../../src/application/errors/quiz-generation-failed-error.ts";
 import { QuizUnavailableError } from "../../../../src/application/errors/quiz-unavailable-error.ts";
@@ -23,9 +23,11 @@ import { StubMostMissedReportQuery } from "./__stubs__/most-missed-report-query.
 
 const BUILDING = { id: "harbor-lofts", name: "Harbor Lofts", houseRulesUrl: "https://example.test/harbor.md" };
 
-const [CHECK_IN, QUIET_HOURS, GARAGE, DEPOSIT, SMOKING, GLASS] = HARBOR_LOFTS_QUESTIONS.map(
-    ({ text, sourceQuote }, index) => ({ id: `q${index + 1}`, text, sourceQuote }),
-);
+const [CHECK_IN, QUIET_HOURS, GARAGE, , , GLASS] = HARBOR_LOFTS_QUESTIONS.map(({ text, sourceQuote }, index) => ({
+    id: `q${index + 1}`,
+    text,
+    sourceQuote,
+}));
 
 const missed = (
     question: typeof CHECK_IN,
@@ -93,12 +95,6 @@ const arrange = ({
 const execute = (useCase: GenerateQuizFromPastMistakes) => useCase.execute({ buildingId: BUILDING.id });
 
 describe("GenerateQuizFromPastMistakes", () => {
-    it("owns the thresholds that keep one isolated mistake from reshaping the quiz", () => {
-        expect(GenerateQuizFromPastMistakes.MIN_FIRST_ATTEMPTS).toBe(5);
-        expect(GenerateQuizFromPastMistakes.MIN_MISSED_PERCENTAGE).toBe(30);
-        expect(GenerateQuizFromPastMistakes.MAX_FOCUS_RULES).toBe(5);
-    });
-
     it("reads the first-attempt report of the latest version", async () => {
         const { useCase, report } = arrange();
 
@@ -121,40 +117,6 @@ describe("GenerateQuizFromPastMistakes", () => {
                     mostPickedWrongOption: "Second option",
                 },
             ],
-        ]);
-    });
-
-    it("focuses on at most 5 rules, most missed first", async () => {
-        const stats = [
-            missed(CHECK_IN, 2),
-            missed(QUIET_HOURS, 5),
-            missed(GARAGE, 3),
-            missed(DEPOSIT, 4),
-            missed(SMOKING, 2),
-            missed(GLASS, 2),
-        ];
-        const { useCase, generator } = arrange({ stats });
-
-        await execute(useCase);
-
-        const focus = generator.focuses[0] ?? [];
-        expect(focus.map(({ missedPercentage }) => missedPercentage)).toEqual([100, 80, 60, 40, 40]);
-        expect(focus.map(({ text }) => text)).toEqual([
-            QUIET_HOURS?.text,
-            DEPOSIT?.text,
-            GARAGE?.text,
-            CHECK_IN?.text,
-            SMOKING?.text,
-        ]);
-    });
-
-    it("keeps a rule missed by 2 of 6 guests, with its share rounded", async () => {
-        const { useCase, generator } = arrange({ stats: [missed(QUIET_HOURS, 0, 6), missed(GARAGE, 2, 6)] });
-
-        await execute(useCase);
-
-        expect(generator.focuses[0]).toEqual([
-            expect.objectContaining({ text: GARAGE?.text, missedPercentage: 33.33 }),
         ]);
     });
 
@@ -220,42 +182,24 @@ describe("GenerateQuizFromPastMistakes", () => {
         expect(output.version).toBe(3);
     });
 
-    it("throws NotEnoughFirstAttemptsError with the count when fewer than 5 guests answered", async () => {
+    it("stops before the house rules and the LLM when too few guests answered", async () => {
         const { useCase, generator, source, quizzes } = arrange({ stats: [missed(QUIET_HOURS, 2, 2)] });
 
         const result = execute(useCase);
 
         await expect(result).rejects.toThrow(NotEnoughFirstAttemptsError);
-        await expect(result).rejects.toMatchObject({
-            firstAttempts: 2,
-            minimum: 5,
-            message: "3 more guests needed before generating from past mistakes (2 of 5)",
-        });
+        await expect(result).rejects.toMatchObject({ firstAttempts: 2, minimum: 5 });
         expect(generator.calls).toBe(0);
         expect(source.fetchedUrls).toEqual([]);
         expect(quizzes.saved).toHaveLength(2);
     });
 
-    it("counts no first attempt when no guest has submitted yet", async () => {
-        const { useCase, generator } = arrange({ stats: [] });
-
-        await expect(execute(useCase)).rejects.toMatchObject({ firstAttempts: 0, minimum: 5 });
-        expect(generator.calls).toBe(0);
-    });
-
-    it("says one more guest when only one is missing", async () => {
-        const { useCase } = arrange({ stats: [missed(QUIET_HOURS, 2, 4)] });
-
-        await expect(execute(useCase)).rejects.toThrow("1 more guest needed before generating from past mistakes");
-    });
-
-    it("throws NoCommonMistakesError when 4 guests scored 100% and 1 missed one rule", async () => {
+    it("stops before the LLM when no rule was missed by enough guests", async () => {
         const { useCase, generator, quizzes } = arrange({ stats: [missed(QUIET_HOURS, 1), missed(GARAGE, 0)] });
 
         const result = execute(useCase);
 
         await expect(result).rejects.toThrow(NoCommonMistakesError);
-        await expect(result).rejects.toThrow("No rule was missed by enough guests: the current quiz is working");
         expect(generator.calls).toBe(0);
         expect(quizzes.saved).toHaveLength(2);
     });

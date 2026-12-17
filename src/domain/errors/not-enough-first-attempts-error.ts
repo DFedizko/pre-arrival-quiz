@@ -1,4 +1,6 @@
-export class NotEnoughFirstAttemptsError extends Error {
+import { DomainError } from "./domain-error.ts";
+
+export class NotEnoughFirstAttemptsError extends DomainError {
     override readonly name = "NotEnoughFirstAttemptsError";
 
     constructor(
