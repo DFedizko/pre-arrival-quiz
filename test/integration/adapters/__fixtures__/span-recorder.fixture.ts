@@ -18,10 +18,11 @@ export class SpanRecorder {
     };
     static readonly AI_SDK_INTEGRATIONS = "AI_SDK_TELEMETRY_INTEGRATIONS";
 
-    private readonly exporter = new InMemorySpanExporter();
+    private exporter = new InMemorySpanExporter();
     private tracing: LangfuseTracing | undefined;
 
     start(environment: NodeJS.ProcessEnv = SpanRecorder.LANGFUSE_KEYS): LangfuseTracing {
+        this.exporter = new InMemorySpanExporter();
         this.tracing = LangfuseTracing.start(environment, new SimpleSpanProcessor(this.exporter));
         return this.tracing;
     }
