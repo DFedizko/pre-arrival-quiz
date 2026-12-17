@@ -103,36 +103,6 @@ Buildings and their house-rules URLs are in [`config/buildings.json`](config/bui
 one line, no code change. Both sample buildings are served from a public Gist (raw files), with byte-identical copies
 in [`fixtures/house-rules/`](fixtures/house-rules/). Any other raw Markdown URL works the same way.
 
-### Screenshots
-
-The guest starts the quiz; nothing in it can stop their stay.
-
-![Guest start page](docs/screenshots/guest-start.png)
-
-Answering. Multiple-answer questions say "select all that apply".
-
-![Guest answering the quiz](docs/screenshots/guest-quiz.png)
-
-The result: the 80% mark, and each missed rule shown as a posted notice with its house-rules quote. The guest can
-retake only the missed questions.
-
-![Guest result with the rules to review](docs/screenshots/guest-result.png)
-
-The front desk: rules guests get wrong on their first try, flagged when a wrong answer beats the right one, and a
-guest lookup by reference.
-
-![Front desk report and guest lookup](docs/screenshots/desk.png)
-
-Staff generate a building's quiz, ordered from low to high risk, or a new version focused on past mistakes.
-
-![Quiz admin](docs/screenshots/admin-past-mistakes.png)
-
-![New version focused on past mistakes, with coverage](docs/screenshots/admin-past-mistakes-result.png)
-
-On a phone:
-
-![Guest result on a phone](docs/screenshots/guest-result-phone.png)
-
 ### Observability (Langfuse)
 
 With the three Langfuse variables set, every LLM call is a trace in your Langfuse project
@@ -292,3 +262,21 @@ About 6 hours:
   strategy.
 - **About 1 hour: validation.** Checking every requirement of the brief against the app, live runs, and a last
   nice-to-have.
+
+## SCREENSHOTS
+
+Guest answering the quiz:
+
+![Guest answering the quiz](docs/screenshots/guest-quiz.png)
+
+Guest result, with each missed rule and its house-rules quote:
+
+![Guest result](docs/screenshots/guest-result.png)
+
+Front desk: rules guests get wrong, and a guest lookup:
+
+![Front desk](docs/screenshots/desk.png)
+
+Quiz admin, including the new version focused on past mistakes:
+
+![Quiz admin](docs/screenshots/admin-past-mistakes.png)
