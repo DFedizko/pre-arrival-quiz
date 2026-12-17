@@ -201,3 +201,8 @@ Front desk: rules guests get wrong, and a guest lookup:
 Quiz admin, including the new version focused on past mistakes:
 
 ![Quiz admin](docs/screenshots/admin-past-mistakes.png)
+
+Langfuse: each quiz generation is a pair of traces, the generating model (gpt-oss) writing and the judge (Qwen)
+checking:
+
+![Langfuse traces](docs/screenshots/langfuse-traces.png)
