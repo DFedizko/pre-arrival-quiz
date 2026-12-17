@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { AttemptNotFoundError } from "../../src/application/errors/attempt-not-found-error.ts";
 import { BuildingNotFoundError } from "../../src/application/errors/building-not-found-error.ts";
 import { GenerateQuiz } from "../../src/application/use-cases/generate-quiz.ts";
+import { GenerateQuizFromPastMistakes } from "../../src/application/use-cases/generate-quiz-from-past-mistakes.ts";
 import { GetAttempt } from "../../src/application/use-cases/get-attempt.ts";
 import { GetMostMissedReport } from "../../src/application/use-cases/get-most-missed-report.ts";
 import { ListBuildings } from "../../src/application/use-cases/list-buildings.ts";
@@ -30,6 +31,7 @@ describe("createUseCases", () => {
         expect(existsSync(databasePath)).toBe(true);
         expect(useCases).toMatchObject({
             generateQuiz: expect.any(GenerateQuiz),
+            generateQuizFromPastMistakes: expect.any(GenerateQuizFromPastMistakes),
             startAttempt: expect.any(StartAttempt),
             getAttempt: expect.any(GetAttempt),
             submitAttempt: expect.any(SubmitAttempt),

@@ -9,6 +9,7 @@ import { MostMissedReportSqliteAdapter } from "../../../../../../src/adapters/pe
 import { QuizRepositorySqliteAdapter } from "../../../../../../src/adapters/persistence/quiz-repository-sqlite-adapter.ts";
 import type { QuizGeneration } from "../../../../../../src/application/ports/quiz-generator.ts";
 import { GenerateQuiz } from "../../../../../../src/application/use-cases/generate-quiz.ts";
+import { GenerateQuizFromPastMistakes } from "../../../../../../src/application/use-cases/generate-quiz-from-past-mistakes.ts";
 import { GetAttempt } from "../../../../../../src/application/use-cases/get-attempt.ts";
 import { GetMostMissedReport } from "../../../../../../src/application/use-cases/get-most-missed-report.ts";
 import { ListBuildings } from "../../../../../../src/application/use-cases/list-buildings.ts";
@@ -41,15 +42,19 @@ export const startQuizServer = async (
     const attempts = new AttemptRepositorySqliteAdapter(databasePath);
     const report = new MostMissedReportSqliteAdapter(databasePath);
     const buildings = new BuildingCatalogJsonAdapter();
-    const generateQuiz = new GenerateQuiz(
-        buildings,
-        new FixtureHouseRulesSource(),
-        generator,
-        new StubQuestionJudge(),
-        quizzes,
-    );
+    const houseRulesSource = new FixtureHouseRulesSource();
+    const judge = new StubQuestionJudge();
+    const generateQuiz = new GenerateQuiz(buildings, houseRulesSource, generator, judge, quizzes);
     const app = buildApp({
         generateQuiz,
+        generateQuizFromPastMistakes: new GenerateQuizFromPastMistakes(
+            buildings,
+            houseRulesSource,
+            generator,
+            judge,
+            quizzes,
+            report,
+        ),
         listBuildings: new ListBuildings(buildings),
         startAttempt: new StartAttempt(generateQuiz, quizzes, attempts),
         getAttempt: new GetAttempt(quizzes, attempts),
