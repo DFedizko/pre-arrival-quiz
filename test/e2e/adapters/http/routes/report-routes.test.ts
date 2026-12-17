@@ -60,7 +60,7 @@ describe("GET /buildings/:buildingId/most-missed", () => {
 
         const report = await (await getReport(server.url, "pine-court")).json();
 
-        expect(report).toEqual({ buildingId: "pine-court", quizVersion: 1, questions: [] });
+        expect(report).toEqual({ buildingId: "pine-court", quizVersion: 1, quizStrategy: "full", questions: [] });
     });
 
     it("answers 404 for an unknown building", async () => {
