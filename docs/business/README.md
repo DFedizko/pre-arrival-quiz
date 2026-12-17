@@ -10,3 +10,4 @@ for guests and front-desk staff. Architecture decisions live in [`docs/adr/`](..
 - [0003 Passing score and front-desk view](0003-passing-score-and-front-desk-view.md): 80% on the combined result, informative only; staff see missed questions with their house-rules quotes.
 - [0004 Retakes repeat only missed questions](0004-retakes-repeat-only-missed-questions.md): a retake is a new attempt with only the missed questions, at most 3 attempts.
 - [0005 Most-missed report from first attempts](0005-most-missed-report-from-first-attempts.md): per question, share missed and the most-picked wrong option, from first attempts only.
+- [0006 Second generation strategy: past mistakes](0006-second-generation-strategy-past-mistakes.md): staff can ask for a new version reinforcing the rules missed by at least 30% of 5 or more first attempts.

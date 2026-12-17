@@ -40,6 +40,7 @@ Use these names in code, routes and tables. Do not invent synonyms.
 - A guest passes with a combined result of 80% or more; passing is informative and never blocks a stay (see `docs/business/0003-passing-score-and-front-desk-view.md`).
 - A retake is a new attempt with only the missed questions, at most 3 attempts per quiz version (see `docs/business/0004-retakes-repeat-only-missed-questions.md`).
 - The most-missed report counts first attempts only (see `docs/business/0005-most-missed-report-from-first-attempts.md`).
+- Staff can generate a new quiz version focused on past mistakes once 5 first attempts exist; only rules missed by at least 30% of them qualify (see `docs/business/0006-second-generation-strategy-past-mistakes.md`).
 - Scoring is pure, deterministic and covered by unit tests.
 - The app must run against any house-rules URL without code changes. Two sample buildings live in
   `fixtures/house-rules/`; both must always work.
