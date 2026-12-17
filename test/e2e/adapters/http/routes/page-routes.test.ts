@@ -43,6 +43,15 @@ describe("pages", () => {
         expect(html).not.toMatch(/(src|href)="(https?:)?\/\//);
     });
 
+    it("serves the admin script that asks for a version focused on past mistakes", async () => {
+        server = await startQuizServer();
+
+        const script = await (await fetch(`${server.url}/js/admin-past-mistakes.js`)).text();
+
+        expect(script).toContain("New version focused on past mistakes");
+        expect(script).toContain("/quiz/past-mistakes");
+    });
+
     it("answers 404 for an unknown path", async () => {
         server = await startQuizServer();
 

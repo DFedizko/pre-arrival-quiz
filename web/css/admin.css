@@ -76,3 +76,123 @@
         columns: 1;
     }
 }
+
+.mistakes {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-3) var(--space-5);
+    align-items: start;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--brass);
+    padding: var(--space-4) var(--space-5);
+}
+
+.mistakes h3 {
+    font-size: var(--step-0);
+}
+
+.mistakes__intro .hint {
+    margin-top: var(--space-1);
+    max-width: 62ch;
+}
+
+.mistakes__guests {
+    font-weight: 700;
+}
+
+.mistakes__button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background: transparent;
+}
+
+.mistakes__result {
+    grid-column: 1 / -1;
+}
+
+.mistakes__result:empty {
+    display: none;
+}
+
+.guest-progress {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 28rem;
+}
+
+.guest-progress__count {
+    font-weight: 800;
+    font-size: var(--step-1);
+}
+
+.guest-progress__track {
+    height: 0.6rem;
+    background: var(--rule);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.guest-progress__fill {
+    display: block;
+    height: 100%;
+    background: var(--brass);
+}
+
+.good-news {
+    border-left: 4px solid var(--moss);
+    background: var(--moss-wash);
+    padding: var(--space-3) var(--space-4);
+    border-radius: 0 var(--radius-small) var(--radius-small) 0;
+    max-width: 62ch;
+}
+
+.good-news__title,
+.coverage__title {
+    font-weight: 800;
+}
+
+.good-news__title {
+    color: var(--moss);
+}
+
+.coverage__rules {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+}
+
+.focus-rule {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0 var(--space-3);
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--rule);
+}
+
+.focus-rule .hint {
+    grid-column: 2;
+}
+
+.focus-rule__mark {
+    grid-row: span 2;
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--brass-text);
+}
+
+.focus-rule--covered .focus-rule__mark {
+    color: var(--moss);
+}
+
+.focus-rule__text {
+    font-weight: 600;
+}
+
+@media (max-width: 40rem) {
+    .mistakes {
+        grid-template-columns: 1fr;
+    }
+}
