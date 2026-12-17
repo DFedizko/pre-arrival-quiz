@@ -29,3 +29,17 @@ export const describeError = (error, notFound = DEFAULT_NOT_FOUND) => {
     if (status === STATUS.BAD_REQUEST) return "Something in the form is missing. Fill in every field and try again.";
     return "Something went wrong on our side. Try again in a moment.";
 };
+
+const SERVER_ERROR = 500;
+const SEND_OFFLINE = "No connection: your answers are saved on this device. Try sending again.";
+const SEND_FAILED = "Something went wrong on our side. Your answers are saved on this device. Try sending again.";
+
+export const isAlreadySubmitted = (error) =>
+    error?.status === STATUS.CONFLICT && String(error.message).includes(ALREADY_SUBMITTED_HINT);
+
+export const describeSendError = (error) => {
+    const status = error?.status;
+    if (status === STATUS.OFFLINE) return SEND_OFFLINE;
+    if (status >= SERVER_ERROR) return SEND_FAILED;
+    return describeError(error);
+};
