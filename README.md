@@ -8,195 +8,55 @@ A Node.js / TypeScript agent system: it fetches a building's house rules (Markdo
 questions, checks every question against the rules with code and a second model, runs the quiz for guests, scores it,
 stores everything in SQLite, exposes a REST API and a small web UI, and traces every LLM call in Langfuse.
 
-**Why it's built this way:** every architecture choice (the AI SDK, the LLM providers and fallback chain, the judge
-model, hexagonal ports, SQLite, Fastify, Vitest, the test strategy) has its reasons, the options considered and the
-trade-offs in an ADR in [`docs/adr/`](docs/adr/README.md). Product rules (scoring, question order, passing, retakes,
-the most-missed report) are recorded the same way in [`docs/business/`](docs/business/README.md).
-
-## The 5 decisions
-
-1. **Unsupported questions:** every question quotes the house rules; code drops it if the quote isn't in the page,
-   and a second model drops what the quote doesn't support. Under 5 left: regenerate once, then serve the building's
-   last approved quiz, then HTTP 503 "quiz not available yet" ([ADR 0004](docs/adr/0004-validate-and-ground-every-generated-question.md), [ADR 0008](docs/adr/0008-quiz-versions-per-building.md)).
-2. **Passed:** 80% or more on the guest's combined result over the whole quiz; informative only, never blocks a stay.
-   The front desk sees, per guest, passed or not and each missed question with its house-rules quote ([0003](docs/business/0003-passing-score-and-front-desk-view.md)).
-3. **Retakes:** a new attempt with only the missed questions, at most 3 attempts per quiz version ([0004](docs/business/0004-retakes-repeat-only-missed-questions.md)).
-4. **Immutable once answered:** quiz versions (questions, options, correct answers, weights) and submitted attempts
-   (selections, points, scores); new house rules create a new quiz version, a second submit returns the stored result.
-5. **Most-missed list:** from first attempts only, per question the share missed and the wrong option picked most;
-   the front desk puts the top rules in the reminder sent 24–48 h before check-in and reviews a rule's wording when a
-   wrong option beats the right one ([0005](docs/business/0005-most-missed-report-from-first-attempts.md)).
-
-## The brief, point by point
-
-| The brief asks                                                     | Where                                                                    |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| 1. House rules from a configurable URL, raw file or Gist           | `config/buildings.json`, both buildings on a public Gist                 |
-| 2. 5 to 8 questions, 4 options, some multiple-answer               | Zod-validated generation, rules enforced in `Quiz.create`                |
-| 3. Run the quiz, score 4 / 0 / proportional                        | attempts API and guest UI; scoring formula in business record 0001       |
-| 4. Weighted average, weights from 1.0 growing 10%                  | `QuizWeights` and `FinalScore`, unit-tested                              |
-| 5. Store questions, answers, score; attempt, immutability, reload  | SQLite, see Data flow and model                                          |
-| 6. REST API, optional web UI                                       | both: the routes below and the pages above                               |
-| 7. Per attempt, which questions guests miss most                   | `GET /buildings/:id/most-missed` and the front desk page                 |
-| Validated, not trusted output; malformed generation doesn't crash  | Zod schema, quote check, judge, regenerate once, last approved quiz, 503 |
-| Deterministic, tested scoring                                      | pure domain, unit tests                                                  |
-| LLM timeout and fallback                                           | 30 s per call, Groq gpt-oss → Groq Qwen → OpenRouter GLM (ADR 0003)      |
-| Secrets only as names in `.env.example`                            | yes                                                                      |
-| Honest about the PoC                                               | NOT BUILT                                                                |
-| Nice to have: LLM observability                                    | Langfuse (ADR 0011)                                                      |
-| Nice to have: more than one generation strategy                    | full house rules and past mistakes                                       |
-| Nice to have: a rerun that never repeats a question answered right | retakes contain only the missed questions                                |
+Every architecture choice (AI SDK, providers and fallback, judge model, hexagonal ports, SQLite, Fastify, tests) is an
+ADR in [`docs/adr/`](docs/adr/README.md) with its reasons and trade-offs; product rules (scoring, question order,
+passing, retakes, the most-missed report, generation strategies) are recorded in [`docs/business/`](docs/business/README.md).
 
 ## HOW TO RUN
 
-### 1. Requirements
-
-- **Node.js 26** (pinned in `.nvmrc`). With [nvm](https://github.com/nvm-sh/nvm): `nvm install && nvm use`. Any other
-  way to get Node 26 works too; nothing else is installed globally (SQLite is Node's built-in `node:sqlite`).
-- **Two free LLM API keys**: [Groq](https://console.groq.com/keys) and [OpenRouter](https://openrouter.ai/settings/keys).
-  The quiz is generated by Groq models and falls back to OpenRouter (ADR 0003).
-- **Optional**: a free [Langfuse](https://cloud.langfuse.com) project, to see every LLM call (see Observability below).
-
-### 2. Configure
+Requirements: **Node.js 26** (`.nvmrc`; with nvm: `nvm install && nvm use`), a free
+[Groq](https://console.groq.com/keys) API key and a free [OpenRouter](https://openrouter.ai/settings/keys) API key.
+Nothing else is installed globally: SQLite is Node's built-in `node:sqlite`.
 
 ```sh
 npm ci
-cp .env.example .env
-```
-
-| Variable              | Required | What it is                                                                |
-| --------------------- | -------- | ------------------------------------------------------------------------- |
-| `GROQ_API_KEY`        | yes      | Groq API key                                                              |
-| `OPENROUTER_API_KEY`  | yes      | OpenRouter API key                                                        |
-| `PORT`                | no       | port of the API and UI (default `3000`)                                   |
-| `DATABASE_PATH`       | no       | SQLite file (default `data/quiz.db`)                                      |
-| `LANGFUSE_PUBLIC_KEY` | no       | Langfuse public key (`pk-lf-...`), from Langfuse > Settings > API Keys    |
-| `LANGFUSE_SECRET_KEY` | no       | Langfuse secret key (`sk-lf-...`)                                         |
-| `LANGFUSE_BASE_URL`   | no       | Langfuse region or self-hosted URL (default `https://cloud.langfuse.com`) |
-
-Tracing stays off when the Langfuse keys are missing; the app runs the same.
-
-### 3. Run
-
-```sh
+cp .env.example .env        # fill GROQ_API_KEY and OPENROUTER_API_KEY
 npm run build
 npm start                   # API and UI on http://localhost:3000
+npm run check               # typecheck, lint, format and all tests (no real LLM calls)
 ```
 
-| Page                        | For                                                                          |
-| --------------------------- | ---------------------------------------------------------------------------- |
-| http://localhost:3000       | guests: pick the building, take the quiz, see the rules to review, retake    |
-| http://localhost:3000/desk  | front desk: look up a guest, read the most-missed report                     |
-| http://localhost:3000/admin | staff: generate a building's quiz, or a new version focused on past mistakes |
+| Variable                                                          | Required | What it is                                       |
+| ----------------------------------------------------------------- | -------- | ------------------------------------------------ |
+| `GROQ_API_KEY`, `OPENROUTER_API_KEY`                              | yes      | LLM keys: Groq models first, OpenRouter fallback |
+| `PORT`, `DATABASE_PATH`                                           | no       | default `3000` and `data/quiz.db`                |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` | no       | trace every LLM call in Langfuse; off without    |
 
-The first quiz of a building takes about 4 to 5 seconds (two LLM calls); every later guest reuses it.
+Pages: http://localhost:3000 for guests, http://localhost:3000/desk for the front desk (guest lookup, most-missed
+report) and http://localhost:3000/admin for staff (generate a building's quiz, or a new version focused on past
+mistakes). The first quiz of a building takes about 4 to 5 seconds; every later guest reuses it.
 
-### 4. Test
+Buildings and their house-rules URLs are in [`config/buildings.json`](config/buildings.json): adding one is a line,
+no code change. Both samples are raw files on a public Gist, with byte-identical copies in
+[`fixtures/house-rules/`](fixtures/house-rules/).
 
-```sh
-npm run check               # typecheck, lint, format and all tests (unit, integration, e2e)
-```
+| Route                                            | Does                                                               |
+| ------------------------------------------------ | ------------------------------------------------------------------ |
+| `GET /buildings`                                 | the configured buildings                                           |
+| `POST /buildings/:buildingId/quiz`               | the building's current quiz, generated once per house-rules change |
+| `POST /buildings/:buildingId/quiz/past-mistakes` | new version focused on the rules guests missed most (staff)        |
+| `POST /buildings/:buildingId/attempts`           | start an attempt `{ guestReference }`                              |
+| `GET /attempts/:attemptId`                       | reload: questions before submit, stored result after               |
+| `POST /attempts/:attemptId/submit`               | `{ answers: [{ questionId, optionIds }] }`                         |
+| `POST /attempts/:attemptId/retake`               | new attempt with only the missed questions                         |
+| `GET /buildings/:buildingId/most-missed`         | most-missed report for the latest version                          |
 
-Tests never call a real LLM or Langfuse. `npm run watch` rebuilds and restarts on change.
+Errors: `400` invalid input, `404` unknown building or attempt, `409` the state forbids it, `422` answers that don't fit
+the attempt, `503` no quiz available and generation failed.
 
-Buildings and their house-rules URLs are in [`config/buildings.json`](config/buildings.json): adding a building is
-one line, no code change. Both sample buildings are served from a public Gist (raw files), with byte-identical copies
-in [`fixtures/house-rules/`](fixtures/house-rules/). Any other raw Markdown URL works the same way.
-
-### Observability (Langfuse)
-
-With the three Langfuse variables set, every LLM call is a trace in your Langfuse project
-([ADR 0011](docs/adr/0011-trace-llm-calls-in-langfuse-through-opentelemetry.md)): `generate-quiz`,
-`generate-quiz-past-mistakes` and `judge-questions`, each with the model, prompt, output, tokens, latency, errors and
-the fallback hop, plus the house-rules URL and hash. Open your project at the URL you set (for example
-https://cloud.langfuse.com or https://us.cloud.langfuse.com) and go to **Tracing**. Only quiz generation calls an
-LLM; taking, submitting and reporting don't, so they add no traces. Spans are flushed every few seconds and on
-shutdown.
-
-### The API, end to end
-
-Real run against Harbor Lofts with two synthetic guests (ids shortened, responses trimmed):
-
-```sh
-# Generate (or reuse) the building's quiz: ~3.5 s the first time, ~30 ms after
-curl -s -X POST localhost:3000/buildings/harbor-lofts/quiz
-
-# A guest starts an attempt: questions without the correct answers
-curl -s -X POST localhost:3000/buildings/harbor-lofts/attempts \
-  -H 'content-type: application/json' -d '{"guestReference":"guest-demo-1"}'
-# 201 {"attemptId":"d3da2fed-…","quizVersion":1,"attemptNumber":1,"questions":[…5 questions]}
-
-# Reload: same questions, same order
-curl -s localhost:3000/attempts/d3da2fed-…
-
-# Submit
-curl -s -X POST localhost:3000/attempts/d3da2fed-…/submit -H 'content-type: application/json' \
-  -d '{"answers":[{"questionId":"q1","optionIds":["C"]},{"questionId":"q2","optionIds":["A"]},{"questionId":"q3","optionIds":["D"]},{"questionId":"q4","optionIds":["A"]},{"questionId":"q5","optionIds":["A"]}]}'
-# 200 {"score":2.8,"percentage":69.99,"combinedPercentage":69.99,"passed":false,"missedQuestions":[
-#   {"id":"q2","sourceQuote":"Quiet hours are **10:00 PM to 8:00 AM** every day."},
-#   {"id":"q5","sourceQuote":"Late check-out costs **$40 per hour** and must be requested before 8:00 PM the night before."}]}
-
-# Retake: only the missed questions
-curl -s -X POST localhost:3000/attempts/d3da2fed-…/retake
-# 201 {"attemptId":"468d0cb3-…","attemptNumber":2,"questions":[q2,q5]}
-curl -s -X POST localhost:3000/attempts/468d0cb3-…/submit -H 'content-type: application/json' \
-  -d '{"answers":[{"questionId":"q2","optionIds":["B"]},{"questionId":"q5","optionIds":["A","B"]}]}'
-# 200 {"attemptNumber":2,"percentage":100,"combinedPercentage":100,"passed":true,"missedQuestions":[]}
-
-# Operations: what guests get wrong most (first attempts only)
-curl -s localhost:3000/buildings/harbor-lofts/most-missed
-# 200 {"buildingId":"harbor-lofts","quizVersion":1,"questions":[
-#   {"id":"q2","risk":"medium","firstAttempts":2,"missedCount":2,"missedPercentage":100,
-#    "mostPickedWrongOption":{"id":"A","text":"9:00 PM – 7:00 AM","count":2},"wrongOptionBeatsRight":true}, …]}
-```
-
-| Route                                            | Does                                                                           |
-| ------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `GET /health`                                    | liveness                                                                       |
-| `POST /buildings/:buildingId/quiz`               | the building's current quiz, generated once per house-rules version            |
-| `POST /buildings/:buildingId/attempts`           | start an attempt `{ guestReference }`                                          |
-| `GET /attempts/:attemptId`                       | reload: questions before submit, stored result after                           |
-| `POST /attempts/:attemptId/submit`               | `{ answers: [{ questionId, optionIds }] }`; resubmit returns the stored result |
-| `POST /attempts/:attemptId/retake`               | new attempt with only the missed questions                                     |
-| `GET /buildings/:buildingId/most-missed`         | most-missed report for the latest quiz version                                 |
-| `GET /buildings`                                 | the configured buildings (for the UI)                                          |
-| `POST /buildings/:buildingId/quiz/past-mistakes` | new quiz version focused on the rules guests missed most (staff)               |
-
-Errors: `400` invalid input, `404` unknown building or attempt, `409` the state forbids it (attempt already
-submitted, nothing to retake, 3 attempts reached; for past mistakes: fewer than 5 first attempts, or no rule missed by
-30% of guests), `422` answers that don't fit the attempt, `503` no quiz yet and generation failed.
-
-### Data flow and model
-
-```
-house rules URL ─fetch─▶ hash unchanged? ─yes─▶ reuse saved quiz
-                           │ no
-                           ▼
-        generate (LLM, Zod schema) ─▶ quote check (code) ─▶ judge (second LLM) ─▶ order by risk ─▶ save version N+1
-guest ─▶ attempt (fixed quiz version) ─▶ submit: score, freeze ─▶ retake missed ─▶ combined result, passed
-first attempts ─▶ most-missed report
-```
-
-Tables: `quizzes` (building, version, house-rules hash, strategy, generating and judging model), `questions` (text, quote,
-risk, position, weight), `question_options`, `attempts` (guest, quiz, attempt number, score, submitted at), `answers`
-(points per question), `answer_selections` (options picked). An attempt is one guest answering one quiz version;
-nothing is updated after submit, and a reload reads the stored rows instead of regenerating or rescoring. Before submit,
-the guest page also keeps the options already marked on the device (`localStorage`, one draft per attempt), so a
-reload or a dropped connection loses nothing; the draft is cleared once the answers are sent.
-
-Scoring: a question scores `4 × max(0, right picks − wrong picks) / right options` (single-answer is the same formula:
-4 or 0; [0001](docs/business/0001-multiple-answer-scoring.md)). Weights grow 10% per question from 1.0, and questions
-are ordered low to high risk so costly rules weigh most ([0002](docs/business/0002-order-questions-by-risk.md)). Final
-score = Σ weight × score / Σ weight. Pure, deterministic and unit-tested.
-
-Two generation strategies: **full house rules** (the default, whenever a building has no quiz or its house rules
-changed) and **past mistakes** (on a staff request, once at least 5 guests have answered and a rule was missed by at
-least 30% of them: a new version reinforces the up to 5 most-missed rules, through the same quote check and judge,
-and reports in code how many of them the new questions cover).
-
-Architecture: hexagonal at the volatile edges only (LLM, house rules, storage behind ports; pure domain; thin Fastify
-routes validating with Zod). Every decision is an ADR in [`docs/adr/`](docs/adr/README.md) or a business record in
-[`docs/business/`](docs/business/README.md).
+With the Langfuse variables set, each generation shows up in **Tracing** as `generate-quiz` (or
+`generate-quiz-past-mistakes`) and `judge-questions`, with model, prompt, output, tokens, latency and fallback hop
+([ADR 0011](docs/adr/0011-trace-llm-calls-in-langfuse-through-opentelemetry.md)).
 
 ## ASSUMPTIONS
 
@@ -243,6 +103,8 @@ Where I corrected it or rejected its output:
 - Moved scoring out of the ADRs: it's a business decision, so business decisions got their own folder.
 - The first judge model call failed live (Groq refused Qwen's token request): capped Qwen at 900 tokens with thinking off.
 - The AI proposed 75% as the pass mark; the market research it then did pointed to 80%.
+- A live check showed the model put the right answer first in every question (always picking A scored 100%):
+  options are now shuffled deterministically in the domain.
 - The AI first proposed taking "passed" from the retake alone, which would show 100% after answering two questions:
   replaced with the combined result over the whole quiz.
 - UI built with a design skill applied to avoid templated "AI-looking" pages; the font is self-hosted.
@@ -262,6 +124,29 @@ About 6 hours:
   strategy.
 - **About 1 hour: validation.** Checking every requirement of the brief against the app, live runs, and a last
   nice-to-have.
+
+## DECISIONS
+
+1. **Unsupported questions:** every question quotes the house rules; code drops it if the quote isn't in the page, and
+   a second model drops what the quote doesn't support. Under 5 left: regenerate once, then the last approved quiz,
+   then HTTP 503 ([ADR 0004](docs/adr/0004-validate-and-ground-every-generated-question.md), [ADR 0008](docs/adr/0008-quiz-versions-per-building.md)).
+2. **Passed:** 80% or more on the guest's combined result over the whole quiz; informative only, never blocks a stay.
+   The front desk sees, per guest, passed or not and each missed rule with its quote ([0003](docs/business/0003-passing-score-and-front-desk-view.md)).
+3. **Retakes:** a new attempt with only the missed questions, at most 3 per quiz version; earlier attempts never change ([0004](docs/business/0004-retakes-repeat-only-missed-questions.md)).
+4. **Immutable once answered:** the quiz version (questions, shuffled options, correct answers, weights) and the
+   submitted attempt (selections, points, scores); new house rules create a new version.
+5. **Most-missed list:** first attempts only, per question the share missed and the wrong option picked most; the front
+   desk puts the top rules in the reminder sent before check-in and rewords a rule when a wrong option beats the right
+   one ([0005](docs/business/0005-most-missed-report-from-first-attempts.md)).
+
+**Data model.** One quiz per building and version, never per guest, so guests' results are comparable. An attempt is
+one guest answering one quiz version. Tables: `quizzes`, `questions` (with stored weights), `question_options`,
+`attempts`, `answers` (points), `answer_selections` (options picked). Nothing is updated after submit; a reload reads
+the stored rows, and unsent answers are kept on the guest's device. Scoring: `4 × max(0, right − wrong picks) / right
+options`, weights 1.0 growing 10% per question, questions ordered by risk ([0001](docs/business/0001-multiple-answer-scoring.md), [0002](docs/business/0002-order-questions-by-risk.md)).
+
+**Two generation strategies:** the full house rules (default), and past mistakes on a staff request once 5 guests
+answered and a rule was missed by at least 30% of them ([0006](docs/business/0006-second-generation-strategy-past-mistakes.md)).
 
 ## SCREENSHOTS
 
