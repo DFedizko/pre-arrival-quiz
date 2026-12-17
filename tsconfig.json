@@ -4,6 +4,7 @@
         "module": "nodenext",
         "moduleResolution": "nodenext",
         "strict": true,
+        "allowJs": true,
         "noEmit": true,
         "types": ["node"],
         "rewriteRelativeImportExtensions": true,
