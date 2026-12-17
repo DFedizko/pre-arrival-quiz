@@ -40,6 +40,9 @@ npm run build
 npm start                   # http://localhost:3000, data in data/quiz.db
 ```
 
+Open http://localhost:3000 for guests, http://localhost:3000/desk for the front desk and
+http://localhost:3000/admin to generate quizzes.
+
 Optional, to trace every LLM call in Langfuse (tracing stays off when the keys are missing):
 
 - `LANGFUSE_PUBLIC_KEY`: the project's public key (`pk-lf-...`), from Langfuse > Settings > API Keys
