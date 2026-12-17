@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS quizzes (
     house_rules_hash TEXT NOT NULL,
     generated_by TEXT NOT NULL,
     judged_by TEXT NOT NULL,
+    strategy TEXT NOT NULL DEFAULT 'full' CHECK (strategy IN ('full', 'past-mistakes')),
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     UNIQUE (building_id, version)
 ) STRICT;

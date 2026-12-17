@@ -8,6 +8,7 @@ import type { QuizRepository } from "../../application/ports/quiz-repository.ts"
 import { Question, type QuestionOption } from "../../domain/question.ts";
 import type { QuestionRisk } from "../../domain/question-risk.ts";
 import { Quiz, type QuizReference } from "../../domain/quiz.ts";
+import type { QuizStrategy } from "../../domain/quiz-strategy.ts";
 
 type QuizRow = {
     readonly id: string;
@@ -16,6 +17,7 @@ type QuizRow = {
     readonly houseRulesHash: string;
     readonly generatedBy: string;
     readonly judgedBy: string;
+    readonly strategy: QuizStrategy;
 };
 
 type QuestionRow = {
@@ -35,7 +37,7 @@ export class QuizRepositorySqliteAdapter implements QuizRepository {
     static readonly SCHEMA_PATH = new URL("../../../src/adapters/persistence/schema.sql", import.meta.url);
     static readonly SQLITE_CONSTRAINT_UNIQUE = 2067;
     static readonly SELECT_QUIZ = `SELECT id, building_id AS buildingId, version, house_rules_hash AS houseRulesHash,
-        generated_by AS generatedBy, judged_by AS judgedBy FROM quizzes`;
+        generated_by AS generatedBy, judged_by AS judgedBy, strategy FROM quizzes`;
 
     private readonly database: DatabaseSync;
 
@@ -106,10 +108,18 @@ export class QuizRepositorySqliteAdapter implements QuizRepository {
         const quizId = randomUUID();
         this.database
             .prepare(
-                `INSERT INTO quizzes (id, building_id, version, house_rules_hash, generated_by, judged_by)
-                VALUES (?, ?, ?, ?, ?, ?)`,
+                `INSERT INTO quizzes (id, building_id, version, house_rules_hash, generated_by, judged_by, strategy)
+                VALUES (?, ?, ?, ?, ?, ?, ?)`,
             )
-            .run(quizId, quiz.buildingId, quiz.version, quiz.houseRulesHash, quiz.generatedBy, quiz.judgedBy);
+            .run(
+                quizId,
+                quiz.buildingId,
+                quiz.version,
+                quiz.houseRulesHash,
+                quiz.generatedBy,
+                quiz.judgedBy,
+                quiz.strategy,
+            );
         quiz.questions.forEach((question, position) =>
             this.insertQuestion(quizId, question, position, quiz.weights[position]),
         );
