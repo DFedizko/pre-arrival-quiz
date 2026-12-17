@@ -175,11 +175,79 @@ About 6 hours:
    desk puts the top rules in the reminder sent before check-in and rewords a rule when a wrong option beats the right
    one ([0005](docs/business/0005-most-missed-report-from-first-attempts.md)).
 
-**Data model.** One quiz per building and version, never per guest, so guests' results are comparable. An attempt is
-one guest answering one quiz version. Tables: `quizzes`, `questions` (with stored weights), `question_options`,
-`attempts`, `answers` (points), `answer_selections` (options picked). Nothing is updated after submit; a reload reads
-the stored rows, and unsent answers are kept on the guest's device. Scoring: `4 × max(0, right − wrong picks) / right
-options`, weights 1.0 growing 10% per question, questions ordered by risk ([0001](docs/business/0001-multiple-answer-scoring.md), [0002](docs/business/0002-order-questions-by-risk.md)).
+### Data model
+
+One quiz per building and version, never per guest, so guests' results are comparable. An attempt is one guest
+answering one quiz version. SQLite (`STRICT` tables, foreign keys on), schema in
+[`schema.sql`](src/adapters/persistence/schema.sql):
+
+```mermaid
+erDiagram
+    quizzes ||--|{ questions : "has 5 to 8"
+    questions ||--|{ question_options : "has 4"
+    quizzes ||--o{ attempts : "is taken in"
+    attempts ||--|{ attempt_questions : "asks"
+    questions ||..o{ attempt_questions : "asked as"
+    attempt_questions ||--o| answers : "answered by"
+    answers ||--o{ answer_selections : "picked"
+
+    quizzes {
+        TEXT id PK
+        TEXT building_id "UNIQUE with version"
+        INTEGER version "1, 2, 3..."
+        TEXT house_rules_hash "sha256 of the Markdown"
+        TEXT generated_by "model that wrote it"
+        TEXT judged_by "model that checked it"
+        TEXT strategy "full or past-mistakes"
+        TEXT created_at
+    }
+    questions {
+        TEXT quiz_id PK,FK
+        TEXT id PK "q1, q2..."
+        INTEGER position "risk order, UNIQUE per quiz"
+        TEXT text
+        TEXT source_quote "checked against the house rules"
+        TEXT risk "low, medium or high"
+        REAL weight "1.0 growing 10%"
+    }
+    question_options {
+        TEXT quiz_id PK,FK
+        TEXT question_id PK,FK
+        TEXT option_id PK "A to D, shuffled"
+        TEXT text
+        INTEGER is_correct "0 or 1"
+    }
+    attempts {
+        TEXT id PK
+        TEXT quiz_id FK
+        TEXT guest_reference "UNIQUE with quiz and number"
+        INTEGER attempt_number "1 to 3"
+        TEXT started_at
+        TEXT submitted_at "null until submit"
+        REAL final_score "0 to 4"
+        REAL final_percentage
+    }
+    attempt_questions {
+        TEXT attempt_id PK,FK
+        TEXT question_id PK "a retake has only the missed ones"
+        INTEGER position
+    }
+    answers {
+        TEXT attempt_id PK,FK
+        TEXT question_id PK,FK
+        REAL points "0 to 4"
+    }
+    answer_selections {
+        TEXT attempt_id PK,FK
+        TEXT question_id PK,FK
+        TEXT option_id PK "an option the guest picked"
+    }
+```
+
+Quiz rows are only inserted, never updated; an attempt gets its answers, selections and scores once, at submit, in
+one transaction. A reload reads the stored rows instead of regenerating or rescoring, and unsent answers are kept on
+the guest's device. Scoring: `4 × max(0, right − wrong picks) / right options`, weights 1.0 growing 10% per question,
+questions ordered by risk ([0001](docs/business/0001-multiple-answer-scoring.md), [0002](docs/business/0002-order-questions-by-risk.md)).
 
 **Two generation strategies:** the full house rules (default), and past mistakes on a staff request once 5 guests
 answered and a rule was missed by at least 30% of them ([0006](docs/business/0006-second-generation-strategy-past-mistakes.md)).
@@ -202,7 +270,7 @@ Quiz admin, including the new version focused on past mistakes:
 
 ![Quiz admin](docs/screenshots/admin-past-mistakes.png)
 
-Langfuse: each quiz generation is a pair of traces, the generating model (gpt-oss) writing and the judge (Qwen)
-checking:
+Langfuse: each quiz generation traces the generating model (gpt-oss) and the judge (Qwen); at 01:21 the judge
+failed on Qwen and on the GLM fallback, so the quiz was generated and judged again:
 
 ![Langfuse traces](docs/screenshots/langfuse-traces.png)
